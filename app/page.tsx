@@ -1039,10 +1039,11 @@ export default function App() {
               {shiftDetailsOpen && (
                 <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
                   <div>整咗塊插電就用得嘅小螢幕——「夠鐘返工資訊站」，12月1日正式開賣！</div>
-                  <div>專為返 Shift 同日日趕車嘅大家而設。出門前擺喺檯頭望一眼，時間、天文台天氣、今日返咩更、同埋樓下三條巴士線仲有幾耐到，全部一目了然，唔使再不斷解鎖部電話睇幾個 App。</div>
+                  <div>專為返 Shift 同日日趕車嘅大家而設。出門前擺喺檯頭望一眼，時間、天文台天氣、今日返咩更、樓下三條巴士線仲有幾耐到，仲會建議你帶唔帶遮出街，全部一目了然，唔使再不斷解鎖部電話睇幾個 App。</div>
                   <div>由電路、3D 外殼到寫 Code，全部都係 NurseForgeHK 一手一腳整出嚟。</div>
                   <div>▪️ 尺寸：54 × 90 × 13 mm</div>
-                  <div>▪️ 供電：5V Type-C</div>
+                  <div>▪️ 供電：5V Type-C，或者 Android 線</div>
+                  <div style={{ color: '#DC2626', fontWeight: 900 }}>冇內置電池，要插電先用得。</div>
                   <div style={{ backgroundColor: '#F8FAFC', borderRadius: '10px', padding: '10px 12px' }}>
                     <div style={{ fontWeight: 900, marginBottom: '8px' }}>盒入面有</div>
                     <div style={{ position: 'relative' }}>
