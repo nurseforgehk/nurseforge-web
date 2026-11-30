@@ -1028,7 +1028,6 @@ export default function App() {
                 <div>呢部機由我一個人從零研發、設計到製作。</div>
                 <div>用緊有任何問題，或者想許願新功能，隨時 DM 我 <a href="https://ig.me/m/nurseforgehk" target="_blank" rel="noreferrer" style={{ color: '#D63384', fontWeight: '900' }}>@nurseforgehk</a>——你哋嘅意見係我繼續更新最大嘅動力！</div>
               </div>
-              <div style={{ color: '#B91C1C', fontWeight: 900, fontSize: '15px', lineHeight: 1.5 }}>冇內置電池，要插住電先有畫面。</div>
               <button
                 type="button"
                 aria-expanded={shiftDetailsOpen}
@@ -1040,7 +1039,7 @@ export default function App() {
               {shiftDetailsOpen && (
                 <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
                   <div>整咗塊插電就用得嘅小螢幕——「夠鐘返工資訊站」，12月1日正式開賣！</div>
-                  <div>專為返 Shift 同日日趕車嘅大家而設。出門前擺喺檯頭望一眼，時間、天文台天氣、建議你帶唔帶遮出街、今日返咩更、同埋樓下三條巴士線仲有幾耐到，全部一目了然，唔使再不斷解鎖部電話睇幾個 App。</div>
+                  <div>專為返 Shift 同日日趕車嘅大家而設。出門前擺喺檯頭望一眼，時間、天文台天氣、今日返咩更、同埋樓下三條巴士線仲有幾耐到，全部一目了然，唔使再不斷解鎖部電話睇幾個 App。</div>
                   <div>由電路、3D 外殼到寫 Code，全部都係 NurseForgeHK 一手一腳整出嚟。</div>
                   <div>▪️ 尺寸：54 × 90 × 13 mm</div>
                   <div>▪️ 供電：5V Type-C</div>
