@@ -289,9 +289,8 @@ const PRODUCT_CODES = [
   { group: 'Clicker', name: '叫人鐘 (舉中指版本)', code: 'CB中指', price: 78 },
   { group: 'Clicker', name: '叫人鐘收聲先 (正常版本)', code: 'CBCM正常', price: 145 },
   { group: 'Clicker', name: '叫人鐘收聲先 (舉中指版本)', code: 'CBCM中指', price: 145 },
-  { group: 'Clicker', name: '粉紅白吉床', code: 'PW', price: 68 },
-  { group: 'Clicker', name: '藍白吉床', code: 'BW', price: 68 },
-  { group: 'Clicker', name: '吉床套裝', code: 'BED', price: 125 },
+  { group: 'Clicker', name: '粉紅白吉床', code: 'PW', price: 78 },
+  { group: 'Clicker', name: '藍白吉床', code: 'BW', price: 78 },
   { group: 'Clicker', name: '收聲先', code: 'CM', price: 78 },
   { group: '鎖匙扣', name: '「emo人員」鎖匙扣 (RN)', code: 'EMORN', price: 38 },
   { group: '鎖匙扣', name: '「emo人員」鎖匙扣 (APN)', code: 'EMOAPN', price: 38 },
@@ -361,7 +360,7 @@ export default function App() {
     tapePink: 0, tapeDesertYellow: 0, tapeOceanBlue: 0, tapeIceBlue: 0, 
     coverChiikawa: 0, coverUsagi: 0, coverHachiware: 0, coverMiffyEar: 0, coverMiffy: 0, coverAddon: 0, coverSingle: 0, 
     keyringNoWork: 0, keyringLucky: 0,
-    clickerLuckyPink: 0, clickerLuckyBlue: 0, clickerShutUp: 0, clickerCombo: 0, 
+    clickerLuckyPink: 0, clickerLuckyBlue: 0, clickerShutUp: 0, 
     clickerCallbellNormal: 0, clickerCallbellFinger: 0, 
     clickerCallcarNormal: 0, clickerCallcarFinger: 0,
     shiftStation: 0
@@ -483,7 +482,7 @@ export default function App() {
     el.scrollIntoView({ behavior: 'smooth', block: 'center' });
   }, [copyFallback]);
 
-  const hasClicker = items.clickerLuckyPink > 0 || items.clickerLuckyBlue > 0 || items.clickerShutUp > 0 || items.clickerCombo > 0 || items.clickerCallbellNormal > 0 || items.clickerCallbellFinger > 0 || items.clickerCallcarNormal > 0 || items.clickerCallcarFinger > 0;
+  const hasClicker = items.clickerLuckyPink > 0 || items.clickerLuckyBlue > 0 || items.clickerShutUp > 0 || items.clickerCallbellNormal > 0 || items.clickerCallbellFinger > 0 || items.clickerCallcarNormal > 0 || items.clickerCallcarFinger > 0;
 
   useEffect(() => {
     if (hasClicker && shipping.method === 'post') {
@@ -596,8 +595,8 @@ export default function App() {
     { qty: items.coverAddon, p: 10 }, { qty: items.coverSingle, p: 15 },
     { qty: items.clickerCallbellNormal + items.clickerCallbellFinger, p: 78 }, 
     { qty: items.clickerCallcarNormal + items.clickerCallcarFinger, p: 145 },
-    { qty: items.clickerLuckyPink, p: 68 }, { qty: items.clickerLuckyBlue, p: 68 },
-    { qty: items.clickerCombo, p: 125 }, { qty: items.clickerShutUp, p: 78 },
+    { qty: items.clickerLuckyPink, p: 78 }, { qty: items.clickerLuckyBlue, p: 78 },
+    { qty: items.clickerShutUp, p: 78 },
     { qty: items.keyringNoWork, p: 28 }, { qty: items.keyringLucky, p: 28 },
     { qty: items.shiftStation, p: shift.price }
   ].reduce((acc, curr) => acc + (curr.qty * curr.p), 0);
@@ -633,9 +632,8 @@ export default function App() {
     { name: '叫人鐘 (舉中指版本)', code: 'CB中指', qty: items.clickerCallbellFinger, price: 78 },
     { name: '叫人鐘收聲先 (正常版本)', code: 'CBCM正常', qty: items.clickerCallcarNormal, price: 145 },
     { name: '叫人鐘收聲先 (舉中指版本)', code: 'CBCM中指', qty: items.clickerCallcarFinger, price: 145 },
-    { name: '粉紅白吉床', code: 'PW', qty: items.clickerLuckyPink, price: 68 },
-    { name: '藍白吉床', code: 'BW', qty: items.clickerLuckyBlue, price: 68 },
-    { name: '吉床套裝 (粉紅白吉床x1, 藍白吉床x1)', code: 'BED', qty: items.clickerCombo, price: 125 },
+    { name: '粉紅白吉床', code: 'PW', qty: items.clickerLuckyPink, price: 78 },
+    { name: '藍白吉床', code: 'BW', qty: items.clickerLuckyBlue, price: 78 },
     { name: '收聲先', code: 'CM', qty: items.clickerShutUp, price: 78 },
     { name: '不想上班鎖匙扣', code: 'SL', qty: items.keyringNoWork, price: 28 },
     { name: '如意吉場鎖匙扣', code: 'KC', qty: items.keyringLucky, price: 28 },
@@ -1236,9 +1234,8 @@ export default function App() {
           <CatalogTitle>Clicker 系列</CatalogTitle>
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: '10px', marginBottom: '10px' }}>
           {[
-            { img: 'pbed', title: '粉紅白吉床', price: '$68', actions: [{ key: 'clickerLuckyPink' }] },
-            { img: 'bbed', title: '藍白吉床', price: '$68', actions: [{ key: 'clickerLuckyBlue' }] },
-            { img: 'twobed', title: '吉床套裝 (粉紅白x1+藍白x1)', price: '$125', actions: [{ key: 'clickerCombo' }] },
+            { img: 'pbed', title: '粉紅白吉床', price: '$78', actions: [{ key: 'clickerLuckyPink' }] },
+            { img: 'bbed', title: '藍白吉床', price: '$78', actions: [{ key: 'clickerLuckyBlue' }] },
             { img: 'cm', title: '收聲先', price: '$78', actions: [{ key: 'clickerShutUp' }] }
           ].map((item) => (
             <ShowcaseCardMini key={item.img} img={`/${item.img}.jpg`} title={item.title} price={item.price} actions={item.actions} countOf={(key: string) => (items as any)[key]} onAdd={(key: string) => update(key, 1)} onSub={(key: string) => update(key, -1)} />
