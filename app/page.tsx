@@ -297,9 +297,9 @@ const PRODUCT_CODES = [
   { group: '鎖匙扣', name: '「emo人員」鎖匙扣 (APN)', code: 'EMOAPN', price: 38 },
   { group: '鎖匙扣', name: '不想上班鎖匙扣', code: 'SL', price: 28 },
   { group: '鎖匙扣', name: '如意吉場鎖匙扣', code: 'KC', price: 28 },
-  { group: '夠鐘返工資訊站', name: '「夠鐘返工資訊站」電子屏幕（原價）', code: 'GK', price: 330 },
-  { group: '夠鐘返工資訊站', name: '「夠鐘返工資訊站」電子屏幕（醫護九折）', code: 'GK9', price: 297 },
-  { group: '夠鐘返工資訊站', name: '「夠鐘返工資訊站」電子屏幕（醫護八折）', code: 'GK8', price: 264 },
+  { group: '夠鐘返工資訊站', name: '「夠鐘返工資訊站」電子屏幕（原價）', code: 'esp', price: 330 },
+  { group: '夠鐘返工資訊站', name: '「夠鐘返工資訊站」電子屏幕（醫護九折）', code: 'esp九', price: 297 },
+  { group: '夠鐘返工資訊站', name: '「夠鐘返工資訊站」電子屏幕（醫護八折）', code: 'esp八', price: 264 },
 ];
 
 const SHIFT_NURSE_FULL_AT = Date.parse('2026-12-11T00:00:00+08:00');
@@ -308,7 +308,7 @@ function shiftDeal(now: number | null, healthcare: boolean) {
   const earlyBird = now == null || now < SHIFT_NURSE_FULL_AT;
   const price = healthcare ? (earlyBird ? 264 : 297) : 330;
   const tier = healthcare ? (earlyBird ? '醫護八折' : '醫護九折') : '原價';
-  const code = healthcare ? (earlyBird ? 'GK8' : 'GK9') : 'GK';
+  const code = healthcare ? (earlyBird ? 'esp八' : 'esp九') : 'esp';
   return { earlyBird, price, tier, code };
 }
 
