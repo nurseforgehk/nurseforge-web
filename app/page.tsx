@@ -302,27 +302,14 @@ const PRODUCT_CODES = [
   { group: '夠鐘返工資訊站', name: '「夠鐘返工資訊站」電子屏幕（醫護八折）', code: 'GK8', price: 264 },
 ];
 
-const SHIFT_SALE_AT = Date.parse('2026-12-01T00:00:00+08:00');
 const SHIFT_NURSE_FULL_AT = Date.parse('2026-12-11T00:00:00+08:00');
 
 function shiftDeal(now: number | null, healthcare: boolean) {
   const earlyBird = now == null || now < SHIFT_NURSE_FULL_AT;
-  const onSale = now != null && now >= SHIFT_SALE_AT;
   const price = healthcare ? (earlyBird ? 264 : 297) : 330;
   const tier = healthcare ? (earlyBird ? '醫護八折' : '醫護九折') : '原價';
   const code = healthcare ? (earlyBird ? 'GK8' : 'GK9') : 'GK';
-  return { onSale, earlyBird, price, tier, code };
-}
-
-function shiftCountdown(now: number | null) {
-  if (now == null) return null;
-  const totalSec = Math.max(0, Math.floor((SHIFT_SALE_AT - now) / 1000));
-  return {
-    days: Math.floor(totalSec / 86400),
-    hours: Math.floor((totalSec % 86400) / 3600),
-    mins: Math.floor((totalSec % 3600) / 60),
-    secs: totalSec % 60
-  };
+  return { earlyBird, price, tier, code };
 }
 
 function productCodeText() {
@@ -333,6 +320,7 @@ export default function App() {
   const [agreed, setAgreed] = useState(false);
   const [orderId, setOrderId] = useState(''); 
   const [today, setToday] = useState('');
+  const copiedOrderRef = useRef('');
   const [randomQuote, setRandomQuote] = useState('');
   const [promoCode, setPromoCode] = useState('');
   const [showFireworks, setShowFireworks] = useState(false);
@@ -476,11 +464,6 @@ export default function App() {
   }, []);
 
   useEffect(() => {
-    if (!draftReady || now == null || now >= SHIFT_SALE_AT) return;
-    setItems((prev) => (prev.shiftStation > 0 ? { ...prev, shiftStation: 0 } : prev));
-  }, [draftReady, now, items.shiftStation]);
-
-  useEffect(() => {
     if (!draftReady) return;
     if (items.coverAddon <= 0) setCoverEditorOpen(false);
     setCoverColors((prev) => {
@@ -604,7 +587,6 @@ export default function App() {
 
   const hasRealProducts = Object.values(items).some((qty) => qty > 0);
   const shift = shiftDeal(now, shiftHealthcare);
-  const shiftLeft = shiftCountdown(now);
 
   const rawTotal = [
     { qty: items.keyringEmoRn + items.keyringEmoApn, p: 38 },
@@ -804,9 +786,9 @@ export default function App() {
     const code = String(p.code).endsWith('色') ? String(p.code).slice(0, -1) : p.code;
     return `${code}${p.shipQty ?? p.qty}`;
   }).join('');
-  const orderText = [
+  const orderTextFor = (date: string) => [
     `單號ID：${orderId || ''}${isPromoApplied ? ' (MK)' : ''}`,
-    `下單日期：${today || ''}`,
+    `下單日期：${date}`,
     `已選貨品：${selectedProductText}`,
     `貨品代碼：${compactCodes ? `(${compactCodes})` : ''}`,
     `Instagram AC：${shipping.igName.trim().replace(/^@+/, '')}`,
@@ -817,26 +799,32 @@ export default function App() {
     `總價格：${total}${isPromoApplied ? ' 已使用優惠' : ''}`,
     `Remark：${remarkOutput.replace(/[\r\n]+/g, '；')}`
   ].join('\n');
+  const orderText = orderTextFor(today || '');
 
   const copyOrder = () => {
-    const legacyOk = copyPlainText(orderText);
+    const date = hkToday();
+    const text = orderTextFor(date);
+    copiedOrderRef.current = text;
+    if (date !== today) setToday(date);
+    const legacyOk = copyPlainText(text);
     const finish = (ok: boolean) => {
       if (ok) {
         setCopyState('copied');
         setCopyFallback('');
       } else {
         setCopyState('failed');
-        setCopyFallback(orderText);
+        setCopyFallback(text);
       }
     };
     if (navigator.clipboard?.writeText) {
-      navigator.clipboard.writeText(orderText).then(() => finish(true)).catch(() => finish(legacyOk));
+      navigator.clipboard.writeText(text).then(() => finish(true)).catch(() => finish(legacyOk));
     } else {
       finish(legacyOk);
     }
   };
 
   useEffect(() => {
+    if (orderText === copiedOrderRef.current) return;
     setCopyState('idle');
     setCopyFallback('');
   }, [orderText]);
@@ -1003,27 +991,9 @@ export default function App() {
           <div style={{ padding: '12px 14px 14px' }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '8px' }}>
               <h3 style={{ margin: 0, fontSize: '18px', fontWeight: '900', flex: 1 }}>「夠鐘返工資訊站」電子屏幕</h3>
-              {!shift.onSale && <span style={{ flexShrink: 0, fontSize: '11px', fontWeight: '900', color: '#fff', backgroundColor: '#111', borderRadius: '999px', padding: '3px 8px' }}>coming soon</span>}
+              <span style={{ flexShrink: 0, fontSize: '11px', fontWeight: '900', color: '#fff', backgroundColor: '#166534', borderRadius: '999px', padding: '3px 8px' }}>現已開賣</span>
             </div>
             <div style={{ fontSize: '13px', fontWeight: '700', lineHeight: 1.65, display: 'flex', flexDirection: 'column', gap: '8px' }}>
-              {!shift.onSale && (
-                <div style={{ backgroundColor: '#111', color: '#fff', borderRadius: '14px', padding: '12px 10px', textAlign: 'center' }}>
-                  <div style={{ fontSize: '12px', fontWeight: 800, marginBottom: '8px' }}>距離 12月1日 00:00 開賣</div>
-                  <div style={{ display: 'flex', justifyContent: 'center', gap: '8px' }}>
-                    {[
-                      [shiftLeft ? String(shiftLeft.days).padStart(2, '0') : '--', '日'],
-                      [shiftLeft ? String(shiftLeft.hours).padStart(2, '0') : '--', '時'],
-                      [shiftLeft ? String(shiftLeft.mins).padStart(2, '0') : '--', '分'],
-                      [shiftLeft ? String(shiftLeft.secs).padStart(2, '0') : '--', '秒']
-                    ].map(([value, unit]) => (
-                      <div key={unit} style={{ minWidth: '54px' }}>
-                        <div style={{ fontSize: '26px', fontWeight: 900, fontVariantNumeric: 'tabular-nums', backgroundColor: '#1F2937', borderRadius: '10px', padding: '8px 0' }}>{value}</div>
-                        <div style={{ fontSize: '11px', marginTop: '4px', fontWeight: 800 }}>{unit}</div>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-              )}
               <div style={{ backgroundColor: '#FFFBEB', border: '2px solid #111', borderRadius: '12px', padding: '10px 12px' }}>
                 <div>呢部機由我一個人從零研發、設計到製作。</div>
                 <div>用緊有任何問題，或者想許願新功能，隨時 DM 我 <a href="https://ig.me/m/nurseforgehk" target="_blank" rel="noreferrer" style={{ color: '#D63384', fontWeight: '900' }}>@nurseforgehk</a>——你哋嘅意見係我繼續更新最大嘅動力！</div>
@@ -1038,7 +1008,7 @@ export default function App() {
               </button>
               {shiftDetailsOpen && (
                 <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
-                  <div>整咗塊插電就用得嘅小螢幕——「夠鐘返工資訊站」，12月1日正式開賣！</div>
+                  <div>整咗塊插電就用得嘅小螢幕——「夠鐘返工資訊站」，而家開賣！</div>
                   <div>專為返 Shift 同日日趕車嘅大家而設。出門前擺喺檯頭望一眼，時間、天文台天氣、今日返咩更、樓下三條巴士線仲有幾耐到，仲會建議你帶唔帶遮出街，全部一目了然，唔使再不斷解鎖部電話睇幾個 App。</div>
                   <div>由電路、3D 外殼到寫 Code，全部都係 NurseForgeHK 一手一腳整出嚟。</div>
                   <div>▪️ 尺寸：54 × 90 × 13 mm</div>
@@ -1061,30 +1031,18 @@ export default function App() {
                 </div>
               )}
               <div style={{ backgroundColor: '#F3F4F6', borderRadius: '10px', padding: '10px 12px', display: 'flex', flexDirection: 'column', gap: '8px' }}>
-                <div>開賣價錢：<b>${shift.price}</b>（{shift.tier}）</div>
+                <div>價錢：<b>${shift.price}</b>（{shift.tier}）</div>
                 <div style={{ display: 'flex', gap: '8px' }}>
                   <button type="button" onClick={() => setShiftHealthcare(false)} style={{ flex: 1, padding: '8px', borderRadius: '10px', border: shiftHealthcare ? '1.5px solid #111' : '2px solid #111', backgroundColor: shiftHealthcare ? '#fff' : '#111', color: shiftHealthcare ? '#111' : '#fff', fontWeight: 900, cursor: 'pointer' }}>非醫護 $330</button>
                   <button type="button" onClick={() => setShiftHealthcare(true)} style={{ flex: 1, padding: '8px', borderRadius: '10px', border: shiftHealthcare ? '2px solid #111' : '1.5px solid #111', backgroundColor: shiftHealthcare ? '#111' : '#fff', color: shiftHealthcare ? '#fff' : '#111', fontWeight: 900, cursor: 'pointer' }}>{shift.earlyBird ? '醫護八折 $264' : '醫護九折 $297'}</button>
                 </div>
-                <div>12月1日 00:00 至 10日 23:59，醫護八折 $264</div>
+                <div>12月1日至10日 23:59，醫護八折 $264</div>
                 <div>12月11日 00:00 起，醫護九折 $297</div>
-                <div>非醫護由 12月1日 00:00 起原價 $330</div>
-                <div>（DM 影張職員證／學生證核對就得，記得遮返晒敏感資料，見到學校／公司名同有效日期就 OK）</div>
-                <div>想留名第一批入手，直接 DM IG <a href="https://instagram.com/nurseforgehk" target="_blank" rel="noreferrer" style={{ color: '#D63384', fontWeight: '900' }}>@nurseforgehk</a> 啦！</div>
+                <div>非醫護原價 $330</div>
+                <div>順豐站／智能櫃要滿 ${FREE_SF_MIN} 先免運。淨係買一部未夠免運，運費到付。</div>
+                <div>撳下面「加入」就落單。醫護價要連同訂單 DM <a href="https://ig.me/m/nurseforgehk" target="_blank" rel="noreferrer" style={{ color: '#D63384', fontWeight: '900' }}>@nurseforgehk</a> 影張職員證／學生證，遮住敏感資料，見到學校／公司名同有效日期就 OK。</div>
               </div>
-              {shift.onSale ? (
-                <PreviewAdd count={items.shiftStation} onAdd={() => update('shiftStation', 1)} onSub={() => update('shiftStation', -1)} addText="加入" />
-              ) : (
-                <button
-                  type="button"
-                  className="btn-3d"
-                  aria-disabled="true"
-                  onClick={() => {}}
-                  style={{ width: '100%', padding: '12px', borderRadius: '12px', border: '2px solid #9CA3AF', backgroundColor: '#E5E7EB', color: '#4B5563', fontWeight: 900, fontSize: '15px', cursor: 'pointer' }}
-                >
-                  加入（未開賣）
-                </button>
-              )}
+              <PreviewAdd count={items.shiftStation} onAdd={() => update('shiftStation', 1)} onSub={() => update('shiftStation', -1)} addText="加入" />
             </div>
           </div>
         </div>
@@ -1118,7 +1076,7 @@ export default function App() {
               </h3>
               
               <div style={{ fontSize: '12.5px', color: '#664d03', fontWeight: 'bold', lineHeight: '1.5', display: 'flex', flexDirection: 'column', gap: '6px' }}>
-                <div>1. 📺 <b>「夠鐘返工資訊站」電子屏幕準備出，12月1日發售。</b></div>
+                <div>1. 📺 <b>「夠鐘返工資訊站」電子屏幕現已開賣。非醫護 $330；而家至 12月10日醫護八折 $264，12月11日起醫護九折 $297。</b></div>
                 <div>2. ✨ <b>全店滿 ${FREE_SF_MIN} 即包順豐站/智能櫃運費！</b></div>
                 
                 <div style={{ paddingTop: '5px', borderTop: '1px dashed #E6C200' }}>
