@@ -301,14 +301,11 @@ const PRODUCT_CODES = [
   { group: '夠鐘返工資訊站', name: '「夠鐘返工資訊站」電子屏幕（醫護八折）', code: 'esp八', price: 264 },
 ];
 
-const SHIFT_NURSE_FULL_AT = Date.parse('2026-12-11T00:00:00+08:00');
-
-function shiftDeal(now: number | null, healthcare: boolean) {
-  const earlyBird = now == null || now < SHIFT_NURSE_FULL_AT;
-  const price = healthcare ? (earlyBird ? 264 : 297) : 330;
-  const tier = healthcare ? (earlyBird ? '醫護八折' : '醫護九折') : '原價';
-  const code = healthcare ? (earlyBird ? 'esp八' : 'esp九') : 'esp';
-  return { earlyBird, price, tier, code };
+function shiftDeal(healthcare: boolean) {
+  const price = healthcare ? 297 : 330;
+  const tier = healthcare ? '醫護九折' : '原價';
+  const code = healthcare ? 'esp九' : 'esp';
+  return { price, tier, code };
 }
 
 function productCodeText() {
@@ -337,7 +334,6 @@ export default function App() {
   const [copyState, setCopyState] = useState<'idle' | 'copied' | 'failed'>('idle');
   const [copyFallback, setCopyFallback] = useState('');
   const [allowFireworks, setAllowFireworks] = useState(false);
-  const [now, setNow] = useState<number | null>(null);
   const [shiftHealthcare, setShiftHealthcare] = useState(false);
   const [shiftDetailsOpen, setShiftDetailsOpen] = useState(false);
   openPhotoPreview = (src, title) => setPhotoPreview({ src, title });
@@ -454,13 +450,6 @@ export default function App() {
       // 手機儲存已滿或被封鎖時，呢一頁仍然可以落單。
     }
   }, [draftReady, items, shipping, promoCode, agreed, orderId, today, coverColors, shiftHealthcare]);
-
-  useEffect(() => {
-    const tick = () => setNow(Date.now());
-    tick();
-    const timer = setInterval(tick, 1000);
-    return () => clearInterval(timer);
-  }, []);
 
   useEffect(() => {
     if (!draftReady) return;
@@ -585,7 +574,7 @@ export default function App() {
   const totalTapeCount = tapeColorQuantities.reduce((acc, curr) => acc + curr, 0);
 
   const hasRealProducts = Object.values(items).some((qty) => qty > 0);
-  const shift = shiftDeal(now, shiftHealthcare);
+  const shift = shiftDeal(shiftHealthcare);
 
   const rawTotal = [
     { qty: items.keyringEmoRn + items.keyringEmoApn, p: 38 },
@@ -977,94 +966,6 @@ export default function App() {
       </div>
 
       <div style={{ maxWidth: '500px', margin: '0 auto 20px auto' }}>
-        <div style={{ backgroundColor: '#fff', border: '3px solid #111', borderRadius: '18px', overflow: 'hidden', marginBottom: '12px', boxShadow: '0 8px 24px rgba(0,0,0,0.18)', color: '#111' }}>
-          <img
-            src="/shift-station.jpg"
-            alt="「夠鐘返工資訊站」電子屏幕"
-            fetchPriority="high"
-            decoding="async"
-            onClick={() => openPhotoPreview('/shift-station.jpg', '「夠鐘返工資訊站」電子屏幕')}
-            style={{ width: '100%', height: 'auto', display: 'block', cursor: 'zoom-in', backgroundColor: '#E8EEF5' }}
-          />
-          <div style={{ padding: '12px 14px 14px' }}>
-            <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '8px' }}>
-              <h3 style={{ margin: 0, fontSize: '18px', fontWeight: '900', flex: 1 }}>「夠鐘返工資訊站」電子屏幕</h3>
-              <span style={{ flexShrink: 0, fontSize: '11px', fontWeight: '900', color: '#fff', backgroundColor: '#166534', borderRadius: '999px', padding: '3px 8px' }}>現已開賣</span>
-            </div>
-            <div style={{ fontSize: '13px', fontWeight: '700', lineHeight: 1.65, display: 'flex', flexDirection: 'column', gap: '8px' }}>
-              <div style={{ backgroundColor: '#FFFBEB', border: '2px solid #111', borderRadius: '12px', padding: '10px 12px' }}>
-                <div>呢部機由我一個人從零研發、設計到製作。</div>
-                <div>用緊有任何問題，或者想許願新功能，隨時 DM 我 <a href="https://ig.me/m/nurseforgehk" target="_blank" rel="noreferrer" style={{ color: '#D63384', fontWeight: '900' }}>@nurseforgehk</a>——你哋嘅意見係我繼續更新最大嘅動力！</div>
-              </div>
-              <button
-                type="button"
-                aria-expanded={shiftDetailsOpen}
-                onClick={() => setShiftDetailsOpen((open) => !open)}
-                style={{ width: '100%', padding: '10px 12px', borderRadius: '12px', border: '2px solid #111', backgroundColor: '#fff', color: '#111', fontWeight: 900, fontSize: '14px', cursor: 'pointer' }}
-              >
-                {shiftDetailsOpen ? '收起介紹' : '展開介紹'}
-              </button>
-              {shiftDetailsOpen && (
-                <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
-                  <div>整咗塊插電就用得嘅小螢幕——「夠鐘返工資訊站」，而家開賣！</div>
-                  <div>專為返 Shift 同日日趕車嘅大家而設。出門前擺喺檯頭望一眼，時間、天文台天氣、今日返咩更、樓下三條巴士線仲有幾耐到，仲會建議你帶唔帶遮出街，全部一目了然，唔使再不斷解鎖部電話睇幾個 App。</div>
-                  <div>由電路、3D 外殼到寫 Code，全部都係 NurseForgeHK 一手一腳整出嚟。</div>
-                  <div>▪️ 尺寸：54 × 90 × 13 mm</div>
-                  <div>▪️ 供電：5V Type-C，或者 Android 線</div>
-                  <div style={{ color: '#DC2626', fontWeight: 900 }}>冇內置電池，要插電先用得。</div>
-                  <div style={{ backgroundColor: '#F8FAFC', borderRadius: '10px', padding: '10px 12px' }}>
-                    <div style={{ fontWeight: 900, marginBottom: '8px' }}>盒入面有</div>
-                    <div style={{ position: 'relative' }}>
-                      <img
-                        src="/shift-box.jpg"
-                        alt="盒入面有電子屏幕、充電線、坐枱支架同屏幕筆"
-                        style={{ width: '100%', height: 'auto', display: 'block', borderRadius: '10px', border: '2px solid #111' }}
-                      />
-                      <span style={{ position: 'absolute', left: '10%', top: '16%', backgroundColor: '#111', color: '#fff', fontWeight: 900, fontSize: '12px', lineHeight: 1.2, padding: '4px 8px', borderRadius: '999px', whiteSpace: 'nowrap' }}>充電線</span>
-                      <span style={{ position: 'absolute', right: '8%', top: '8%', backgroundColor: '#111', color: '#fff', fontWeight: 900, fontSize: '12px', lineHeight: 1.2, padding: '4px 8px', borderRadius: '999px', whiteSpace: 'nowrap' }}>坐枱支架</span>
-                      <span style={{ position: 'absolute', left: '3%', bottom: '7%', backgroundColor: '#fff', color: '#111', fontWeight: 900, fontSize: '12px', lineHeight: 1.2, padding: '4px 8px', borderRadius: '999px', border: '2px solid #111', whiteSpace: 'nowrap' }}>電子屏幕</span>
-                      <span style={{ position: 'absolute', right: '8%', bottom: '8%', backgroundColor: '#111', color: '#fff', fontWeight: 900, fontSize: '12px', lineHeight: 1.2, padding: '4px 8px', borderRadius: '999px', whiteSpace: 'nowrap' }}>屏幕筆</span>
-                    </div>
-                  </div>
-                </div>
-              )}
-              <div style={{ backgroundColor: '#F3F4F6', borderRadius: '10px', padding: '10px 12px', display: 'flex', flexDirection: 'column', gap: '8px' }}>
-                <div>價錢：<b>${shift.price}</b>（{shift.tier}）</div>
-                <div style={{ display: 'flex', gap: '8px' }}>
-                  <button type="button" onClick={() => setShiftHealthcare(false)} style={{ flex: 1, padding: '8px', borderRadius: '10px', border: shiftHealthcare ? '1.5px solid #111' : '2px solid #111', backgroundColor: shiftHealthcare ? '#fff' : '#111', color: shiftHealthcare ? '#111' : '#fff', fontWeight: 900, cursor: 'pointer' }}>非醫護 $330</button>
-                  <button type="button" onClick={() => setShiftHealthcare(true)} style={{ flex: 1, padding: '8px', borderRadius: '10px', border: shiftHealthcare ? '2px solid #111' : '1.5px solid #111', backgroundColor: shiftHealthcare ? '#111' : '#fff', color: shiftHealthcare ? '#fff' : '#111', fontWeight: 900, cursor: 'pointer' }}>{shift.earlyBird ? '醫護八折 $264' : '醫護九折 $297'}</button>
-                </div>
-                <div>12月1日至10日 23:59，醫護八折 $264</div>
-                <div>12月11日 00:00 起，醫護九折 $297</div>
-                <div>非醫護原價 $330</div>
-                <div>順豐站／智能櫃要滿 ${FREE_SF_MIN} 先免運。淨係買一部未夠免運，運費到付。</div>
-                <div>撳下面「加入」就落單。醫護價要連同訂單 DM <a href="https://ig.me/m/nurseforgehk" target="_blank" rel="noreferrer" style={{ color: '#D63384', fontWeight: '900' }}>@nurseforgehk</a> 影張職員證／學生證，遮住敏感資料，見到學校／公司名同有效日期就 OK。</div>
-              </div>
-              <PreviewAdd count={items.shiftStation} onAdd={() => update('shiftStation', 1)} onSub={() => update('shiftStation', -1)} addText="加入" />
-            </div>
-          </div>
-        </div>
-
-        {/* 🏬 實體體驗店獨立公告卡片 */}
-        <div style={{ backgroundColor: '#FFF0F5', border: '1.5px solid #FFB6C1', borderRadius: '14px', padding: '12px 14px', marginBottom: '12px', boxShadow: '0 2px 10px rgba(0,0,0,0.06)', color: '#000' }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: '6px', marginBottom: '6px', borderBottom: '1.5px solid #FFC0CB', paddingBottom: '4px' }}>
-            <span style={{ fontSize: '20px' }}>🏬</span>
-            <h3 style={{ margin: 0, fontSize: '16px', fontWeight: '900', color: '#B81D13', flex: 1 }}>
-              實體體驗店現已登場！
-            </h3>
-          </div>
-
-          <div style={{ fontSize: '12.5px', color: '#333', lineHeight: '1.5', fontWeight: '600', display: 'flex', flexDirection: 'column', gap: '3px' }}>
-            <div>📍 <b>地點：</b>旺角中心 3 樓 T67 號舖（A44 格）</div>
-            <div>⏰ <b>營業時間：</b>14:00 - 22:00</div>
-            <div>🚶 <b>指路：</b>一入鋪頭左手邊（<span style={{ color: '#D63384', fontWeight: '800' }}>@hknurse_shop</span> 正右手邊）</div>
-            <div style={{ marginTop: '2px', color: '#D63384', backgroundColor: '#fff', padding: '6px 8px', borderRadius: '8px', border: '1px solid #FFD1DC', fontSize: '12px', fontWeight: 'bold' }}>
-              🎁 現場擺有解壓神器及鑰匙扣樣本，附<b>門市限定優惠碼</b>！
-            </div>
-          </div>
-        </div>
-
-        {/* 📢 店主公告 */}
         <div style={announcementStyle}>
           <div style={{ display: 'flex', alignItems: 'flex-start', gap: '10px' }}>
             <span style={{ fontSize: '20px', lineHeight: '1.2' }}>📢</span>
@@ -1072,11 +973,9 @@ export default function App() {
               <h3 style={{ margin: '0 0 6px 0', fontSize: '16px', fontWeight: '900', color: '#856404', borderBottom: '1.5px solid #FFE8A3', paddingBottom: '4px' }}>
                 店主公告
               </h3>
-              
               <div style={{ fontSize: '12.5px', color: '#664d03', fontWeight: 'bold', lineHeight: '1.5', display: 'flex', flexDirection: 'column', gap: '6px' }}>
-                <div>1. 📺 <b>「夠鐘返工資訊站」電子屏幕現已開賣。非醫護 $330；而家至 12月10日醫護八折 $264，12月11日起醫護九折 $297。</b></div>
+                <div>1. 📺 <b>「夠鐘返工資訊站」電子屏幕現已開賣。非醫護 $330，醫護九折 $297。</b></div>
                 <div>2. ✨ <b>全店滿 ${FREE_SF_MIN} 即包順豐站/智能櫃運費！</b></div>
-                
                 <div style={{ paddingTop: '5px', borderTop: '1px dashed #E6C200' }}>
                   3. 📦 <b>膠紙座出貨說明：</b>
                   <div style={{ paddingLeft: '4px', marginTop: '2px', fontSize: '12px', fontWeight: '600' }}>
@@ -1086,6 +985,77 @@ export default function App() {
                 </div>
               </div>
             </div>
+          </div>
+        </div>
+
+        <div style={{ backgroundColor: '#fff', border: '3px solid #111', borderRadius: '18px', overflow: 'hidden', marginBottom: '12px', boxShadow: '0 8px 24px rgba(0,0,0,0.18)', color: '#111' }}>
+          <img
+            src="/shift-station.jpg"
+            alt="「夠鐘返工資訊站」電子屏幕"
+            fetchPriority="high"
+            decoding="async"
+            onClick={() => openPhotoPreview('/shift-station.jpg', '「夠鐘返工資訊站」電子屏幕')}
+            style={{ width: '100%', height: 'auto', display: 'block', cursor: 'zoom-in', backgroundColor: '#E8EEF5' }}
+          />
+          <div style={{ padding: '16px', display: 'flex', flexDirection: 'column', gap: '12px' }}>
+            <div style={{ display: 'flex', alignItems: 'flex-start', gap: '8px' }}>
+              <h3 style={{ margin: 0, flex: 1, fontSize: '20px', fontWeight: 900, lineHeight: 1.3 }}>「夠鐘返工資訊站」電子屏幕</h3>
+              <span style={{ flexShrink: 0, marginTop: '2px', fontSize: '12px', fontWeight: 900, color: '#fff', backgroundColor: '#3F4A2E', borderRadius: '999px', padding: '6px 10px' }}>現已開賣</span>
+            </div>
+            <div style={{ backgroundColor: '#F7F6F1', borderRadius: '14px', padding: '12px', display: 'flex', flexDirection: 'column', gap: '8px' }}>
+              <div style={{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', gap: '8px' }}>
+                <span style={{ fontSize: '13px', fontWeight: 800, color: '#3F4A2E' }}>{shift.tier}</span>
+                <span style={{ fontSize: '32px', fontWeight: 900, lineHeight: 1, color: '#3F4A2E' }}>${shift.price}</span>
+              </div>
+              <div style={{ display: 'flex', gap: '8px' }}>
+                <button type="button" aria-pressed={!shiftHealthcare} onClick={() => setShiftHealthcare(false)} style={{ flex: 1, minHeight: '44px', padding: '8px', borderRadius: '12px', border: '2px solid #111', backgroundColor: shiftHealthcare ? '#fff' : '#111', color: shiftHealthcare ? '#111' : '#fff', fontWeight: 900, cursor: 'pointer' }}>非醫護 $330</button>
+                <button type="button" aria-pressed={shiftHealthcare} onClick={() => setShiftHealthcare(true)} style={{ flex: 1, minHeight: '44px', padding: '8px', borderRadius: '12px', border: '2px solid #111', backgroundColor: shiftHealthcare ? '#111' : '#fff', color: shiftHealthcare ? '#fff' : '#111', fontWeight: 900, cursor: 'pointer' }}>醫護九折 $297</button>
+              </div>
+            </div>
+            <div style={{ backgroundColor: '#FFFBEB', border: '2px solid #111', borderRadius: '12px', padding: '12px', fontSize: '13px', fontWeight: 700, lineHeight: 1.6 }}>
+              <div>呢部機由我一個人從零研發、設計到製作。</div>
+              <div>用緊有任何問題，或者想許願新功能，隨時 DM 我 <a href="https://ig.me/m/nurseforgehk" target="_blank" rel="noreferrer" style={{ color: '#9D174D', fontWeight: 900 }}>@nurseforgehk</a>——你哋嘅意見係我繼續更新最大嘅動力！</div>
+            </div>
+            <div style={{ fontSize: '13px', fontWeight: 700, lineHeight: 1.55, color: '#333' }}>
+              撳下面「加入」就落單。醫護價要連同訂單 DM <a href="https://ig.me/m/nurseforgehk" target="_blank" rel="noreferrer" style={{ color: '#9D174D', fontWeight: 900 }}>@nurseforgehk</a> 影張職員證／學生證，遮住敏感資料，見到學校／公司名同有效日期就 OK。
+            </div>
+            <button
+              type="button"
+              aria-expanded={shiftDetailsOpen}
+              onClick={() => setShiftDetailsOpen((open) => !open)}
+              style={{ width: '100%', minHeight: '44px', padding: '10px 12px', borderRadius: '12px', border: '2px solid #111', backgroundColor: '#fff', color: '#111', fontWeight: 900, fontSize: '14px', cursor: 'pointer' }}
+            >
+              {shiftDetailsOpen ? '收起介紹' : '展開介紹'}
+            </button>
+            {shiftDetailsOpen && (
+              <div style={{ display: 'flex', flexDirection: 'column', gap: '12px', fontSize: '13px', fontWeight: 700, lineHeight: 1.65 }}>
+                <div>整咗塊插電就用得嘅小螢幕——「夠鐘返工資訊站」，而家開賣！</div>
+                <div>專為返 Shift 同日日趕車嘅大家而設。出門前擺喺檯頭望一眼，時間、天文台天氣、今日返咩更、樓下三條巴士線仲有幾耐到，仲會建議你帶唔帶遮出街，全部一目了然，唔使再不斷解鎖部電話睇幾個 App。</div>
+                <div>由電路、3D 外殼到寫 Code，全部都係 NurseForgeHK 一手一腳整出嚟。</div>
+                <div style={{ display: 'grid', gridTemplateColumns: '64px 1fr', gap: '6px 8px', backgroundColor: '#F7F6F1', borderRadius: '12px', padding: '12px' }}>
+                  <div style={{ color: '#3F4A2E' }}>尺寸</div>
+                  <div>54 × 90 × 13 mm</div>
+                  <div style={{ color: '#3F4A2E' }}>供電</div>
+                  <div>5V Type-C，或者 Android 線</div>
+                </div>
+                <div style={{ color: '#991B1B', fontWeight: 900, backgroundColor: '#FEF2F2', border: '2px solid #DC2626', borderRadius: '12px', padding: '10px 12px' }}>冇內置電池，要插電先用得。</div>
+                <div>
+                  <div style={{ fontWeight: 900, marginBottom: '8px' }}>盒入面有</div>
+                  <div style={{ position: 'relative' }}>
+                    <img
+                      src="/shift-box.jpg"
+                      alt="盒入面有電子屏幕、充電線、坐枱支架同屏幕筆"
+                      style={{ width: '100%', height: 'auto', display: 'block', borderRadius: '12px', border: '2px solid #111' }}
+                    />
+                    <span style={{ position: 'absolute', left: '10%', top: '16%', backgroundColor: '#111', color: '#fff', fontWeight: 900, fontSize: '12px', lineHeight: 1.2, padding: '4px 8px', borderRadius: '999px', whiteSpace: 'nowrap' }}>充電線</span>
+                    <span style={{ position: 'absolute', right: '8%', top: '8%', backgroundColor: '#111', color: '#fff', fontWeight: 900, fontSize: '12px', lineHeight: 1.2, padding: '4px 8px', borderRadius: '999px', whiteSpace: 'nowrap' }}>坐枱支架</span>
+                    <span style={{ position: 'absolute', left: '3%', bottom: '7%', backgroundColor: '#fff', color: '#111', fontWeight: 900, fontSize: '12px', lineHeight: 1.2, padding: '4px 8px', borderRadius: '999px', border: '2px solid #111', whiteSpace: 'nowrap' }}>電子屏幕</span>
+                    <span style={{ position: 'absolute', right: '8%', bottom: '8%', backgroundColor: '#111', color: '#fff', fontWeight: 900, fontSize: '12px', lineHeight: 1.2, padding: '4px 8px', borderRadius: '999px', whiteSpace: 'nowrap' }}>屏幕筆</span>
+                  </div>
+                </div>
+              </div>
+            )}
+            <PreviewAdd count={items.shiftStation} onAdd={() => update('shiftStation', 1)} onSub={() => update('shiftStation', -1)} addText="加入" />
           </div>
         </div>
 
@@ -1291,6 +1261,50 @@ export default function App() {
         <div style={{ backgroundColor: '#FFF9E6', border: '2px dashed #FFCC00', borderRadius: '12px', padding: '10px 14px', textAlign: 'center', fontSize: '13px', color: '#664d03', fontWeight: 'bold', lineHeight: '1.5' }}>
           💡 鎖匙扣或者解壓神器都可以獨立訂造顏色，詳情另外諮詢 📩
         </div>
+
+        <div style={{ backgroundColor: '#FFF0F5', border: '1.5px solid #FFB6C1', borderRadius: '14px', padding: '12px 14px', marginTop: '16px', boxShadow: '0 2px 10px rgba(0,0,0,0.06)', color: '#000' }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '6px', marginBottom: '6px', borderBottom: '1.5px solid #FFC0CB', paddingBottom: '4px' }}>
+            <span style={{ fontSize: '20px' }}>🏬</span>
+            <h3 style={{ margin: 0, fontSize: '16px', fontWeight: '900', color: '#B81D13', flex: 1 }}>
+              實體體驗店現已登場！
+            </h3>
+          </div>
+          <div style={{ fontSize: '12.5px', color: '#333', lineHeight: '1.5', fontWeight: '600', display: 'flex', flexDirection: 'column', gap: '3px' }}>
+            <div>📍 <b>地點：</b>旺角中心 3 樓 T67 號舖（A44 格）</div>
+            <div>⏰ <b>營業時間：</b>14:00 - 22:00</div>
+            <div>🚶 <b>指路：</b>一入鋪頭左手邊（<span style={{ color: '#D63384', fontWeight: '800' }}>@hknurse_shop</span> 正右手邊）</div>
+            <div style={{ marginTop: '2px', color: '#D63384', backgroundColor: '#fff', padding: '6px 8px', borderRadius: '8px', border: '1px solid #FFD1DC', fontSize: '12px', fontWeight: 'bold' }}>
+              🎁 現場擺有解壓神器及鑰匙扣樣本，附<b>門市限定優惠碼</b>！
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div style={{ marginTop: '28px', display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
+        <div style={capNoticeStyle}>
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '6px', marginBottom: '8px', fontSize: '17px', fontWeight: '900', color: '#854d0e', textAlign: 'center' }}>
+            <span>📋</span>
+            <span>【重要必睇】點樣把訂單交俾店主？</span>
+          </div>
+
+          <div style={{ backgroundColor: '#fff', padding: '12px 14px', borderRadius: '12px', border: '1.5px solid #EAB308', textAlign: 'left', fontSize: '13px', lineHeight: '1.6', color: '#333' }}>
+            <div style={{ paddingLeft: '4px', display: 'flex', flexDirection: 'column', gap: '5px', fontSize: '12.5px', fontWeight: '700', color: '#1f2937' }}>
+              {[
+                <span key="1"><b>填好物流資料，核對清楚地址同點碼</b></span>,
+                <span key="2"><b>剔選下面聲明</b></span>,
+                <span key="3"><b>撳「複製訂單文字」</b></span>,
+                <span key="4"><b>PayMe 付款，付款訊息記得寫低你嘅 IG 名</b></span>,
+                <span key="5"><b>截圖 PayMe 付款成功頁面</b></span>,
+                <span key="6">去 <a href="https://ig.me/m/nurseforgehk" target="_blank" rel="noreferrer" style={{ color: '#D63384', textDecoration: 'underline' }}>@nurseforgehk</a> 貼上訂單文字同截圖</span>
+              ].map((step, index) => (
+                <div key={index} style={{ display: 'flex', alignItems: 'flex-start', gap: '6px' }}>
+                  <span style={{ backgroundColor: '#FEF08A', color: '#854d0e', padding: '1px 6px', borderRadius: '4px', fontSize: '11px', fontWeight: '900', flexShrink: 0 }}>步驟 {index + 1}</span>
+                  {step}
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
       </div>
 
       <div style={{ width: '100%', maxWidth: '480px', margin: '0 auto', display: 'flex', flexDirection: 'column', gap: '25px' }}>
@@ -1364,32 +1378,6 @@ export default function App() {
       </div>
 
       <div style={{ marginTop: '40px', display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
-        {/* 📸 醒目落單截圖指引公告 */}
-        <div style={capNoticeStyle}>
-          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '6px', marginBottom: '8px', fontSize: '17px', fontWeight: '900', color: '#854d0e', textAlign: 'center' }}>
-            <span>📋</span>
-            <span>【重要必睇】點樣把訂單交俾店主？</span>
-          </div>
-
-          <div style={{ backgroundColor: '#fff', padding: '12px 14px', borderRadius: '12px', border: '1.5px solid #EAB308', textAlign: 'left', fontSize: '13px', lineHeight: '1.6', color: '#333' }}>
-            <div style={{ paddingLeft: '4px', display: 'flex', flexDirection: 'column', gap: '5px', fontSize: '12.5px', fontWeight: '700', color: '#1f2937' }}>
-              {[
-                <span key="1"><b>填好物流資料，核對清楚地址同點碼</b></span>,
-                <span key="2"><b>剔選下面聲明</b></span>,
-                <span key="3"><b>撳「複製訂單文字」</b></span>,
-                <span key="4"><b>PayMe 付款，付款訊息記得寫低你嘅 IG 名</b></span>,
-                <span key="5"><b>截圖 PayMe 付款成功頁面</b></span>,
-                <span key="6">去 <a href="https://ig.me/m/nurseforgehk" target="_blank" rel="noreferrer" style={{ color: '#D63384', textDecoration: 'underline' }}>@nurseforgehk</a> 貼上訂單文字同截圖</span>
-              ].map((step, index) => (
-                <div key={index} style={{ display: 'flex', alignItems: 'flex-start', gap: '6px' }}>
-                  <span style={{ backgroundColor: '#FEF08A', color: '#854d0e', padding: '1px 6px', borderRadius: '4px', fontSize: '11px', fontWeight: '900', flexShrink: 0 }}>步驟 {index + 1}</span>
-                  {step}
-                </div>
-              ))}
-            </div>
-          </div>
-        </div>
-
         <div style={orderDraftStyle}>
           <div style={orderHeaderStyle}>
             <h2 style={{ margin: 0, fontSize: '22px', fontWeight: '900', color: '#77815C' }}>NurseForgeHK 執貨單</h2>
