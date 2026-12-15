@@ -1819,9 +1819,12 @@ const fabQrStyle: any = { position: 'absolute', left: '10px', top: '58px', paddi
 const fabCenterStyle: any = { position: 'absolute', left: '50%', top: '12px', transform: 'translateX(-50%)', padding: '10px 12px', borderRadius: '20px', backgroundColor: '#fff', color: '#B81D13', fontWeight: '900', border: '2.5px solid #B81D13', boxShadow: '0 4px 12px rgba(0,0,0,0.15)', zIndex: 1100, fontSize: '11px', cursor: 'pointer', whiteSpace: 'nowrap' };
 const fabRightStyle: any = { position: 'absolute', right: '10px', top: '12px', padding: '10px 12px', borderRadius: '20px', backgroundColor: '#fff', color: '#77815C', fontWeight: '900', border: '2.5px solid #77815C', boxShadow: '0 4px 12px rgba(0,0,0,0.15)', zIndex: 1100, fontSize: '11px', cursor: 'pointer' };
 const STORE_STOCK = [
+  { name: '白色膠紙座連防塵蓋', price: 68 },
+  { name: '灰色膠紙座連防塵蓋', price: 68 },
   { name: '粉紅膠紙座連防塵蓋', price: 88 },
   { name: '冰藍膠紙座連防塵蓋', price: 88 },
   { name: '青苹果绿膠紙座連防塵蓋', price: 88 },
+  { name: '「夠鐘返工資訊站」電子屏幕', price: 330 },
   { name: '叫人鐘 (正常版)', price: 78 },
   { name: '叫人鐘 (中指版)', price: 78 },
   { name: '收聲先鎖匙扣', price: 78 },
