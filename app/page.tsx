@@ -56,8 +56,8 @@ function SfPointPicker({ kind, onPick }: { kind: 'station' | 'locker' | 'store';
     cursor: 'pointer'
   });
   const areaStyle = (active: boolean): React.CSSProperties => ({
-    border: active ? '2px solid #111' : '1.5px solid #77815C',
-    background: active ? '#77815C' : '#fff',
+    border: active ? '2px solid #3F4A2E' : '2px solid #3F4A2E',
+    background: active ? '#3F4A2E' : '#fff',
     color: active ? '#fff' : '#111',
     borderRadius: '999px',
     padding: '8px 12px',
@@ -75,13 +75,13 @@ function SfPointPicker({ kind, onPick }: { kind: 'station' | 'locker' | 'store';
     <div style={{ marginBottom: '8px' }}>
       <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px', marginBottom: '8px' }}>
         {regions.map((name) => (
-          <button key={name} type="button" onClick={() => { setRegion(name); setArea(null); }} style={regionStyle(region === name)}>{name}</button>
+          <button key={name} type="button" className="ship-choice" aria-pressed={region === name} onClick={() => { setRegion(name); setArea(null); }} style={regionStyle(region === name)}>{name}</button>
         ))}
       </div>
       {region && (
         <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px', marginBottom: '8px' }}>
           {areas.map((name) => (
-            <button key={name} type="button" onClick={() => setArea(name)} style={areaStyle(area === name)}>{name}</button>
+            <button key={name} type="button" className="ship-choice" aria-pressed={area === name} onClick={() => setArea(name)} style={areaStyle(area === name)}>{name}</button>
           ))}
         </div>
       )}
@@ -91,6 +91,7 @@ function SfPointPicker({ kind, onPick }: { kind: 'station' | 'locker' | 'store';
             <button
               key={point.code}
               type="button"
+              className="ship-choice"
               onClick={() => onPick(point)}
               style={{ textAlign: 'left', background: '#fff', border: '1.5px solid #77815C', borderRadius: '10px', padding: '8px 10px', cursor: 'pointer' }}
             >
@@ -376,6 +377,19 @@ export default function App() {
   const [ivTimeUnit, setIvTimeUnit] = useState<'mins' | 'hrs'>('mins');
   const [dripTaps, setDripTaps] = useState<number[]>([]);
   const [tapPressed, setTapPressed] = useState(false);
+
+  useEffect(() => {
+    if (!showIvCalc && !showLoginQr && !showCodes && !showStoreStock) return;
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key !== 'Escape') return;
+      if (showStoreStock) setShowStoreStock(false);
+      else if (showCodes) setShowCodes(false);
+      else if (showLoginQr) setShowLoginQr(false);
+      else setShowIvCalc(false);
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [showIvCalc, showLoginQr, showCodes, showStoreStock]);
 
   useEffect(() => {
     if (!showIvCalc) setDripTaps([]);
@@ -837,9 +851,10 @@ export default function App() {
           display: 'block',
           width: '100%',
           marginTop: '8px',
+          minHeight: '44px',
           padding: '12px',
           backgroundColor: !hasRealProducts ? '#e0e0e0' : copyState === 'copied' ? '#2E7D32' : '#111',
-          color: !hasRealProducts ? '#666' : '#fff',
+          color: !hasRealProducts ? '#333' : '#fff',
           border: 'none',
           borderRadius: '30px',
           fontWeight: 900,
@@ -885,7 +900,7 @@ export default function App() {
   }
 
   return (
-    <div style={{ padding: '20px 15px 280px 15px', backgroundColor: '#77815C', minHeight: '100vh', fontFamily: 'system-ui, sans-serif', position: 'relative' }}>
+    <div style={{ padding: '20px 15px 380px 15px', backgroundColor: '#77815C', minHeight: '100vh', fontFamily: 'system-ui, sans-serif', position: 'relative' }}>
       
       {photoPreview && <PhotoLightbox src={photoPreview.src} title={photoPreview.title} onClose={() => setPhotoPreview(null)} />}
 
@@ -921,24 +936,152 @@ export default function App() {
 
         /* 🔘 按鈕實體按壓動感樣式 */
         .btn-3d {
-          box-shadow: 0 2px 0 #d0d0d0, 0 3px 5px rgba(0,0,0,0.1);
-          transition: all 0.08s ease;
+          transition: transform 160ms cubic-bezier(0.23, 1, 0.32, 1);
           user-select: none;
         }
         .btn-3d:active {
-          transform: translateY(1.5px);
-          box-shadow: 0 0.5px 0 #d0d0d0, 0 1px 2px rgba(0,0,0,0.1);
+          transform: scale(0.97);
+        }
+        .btn-3d:focus-visible,
+        .product-photo:focus-visible {
+          outline: 2px solid #111;
+          outline-offset: 2px;
+        }
+        .product-photo {
+          display: block;
+          width: 100%;
+          padding: 0;
+          border: 0;
+          background: #F3F4F6;
+          cursor: zoom-in;
+          transition: transform 160ms cubic-bezier(0.23, 1, 0.32, 1);
+        }
+        .product-photo:active {
+          transform: scale(0.98);
+        }
+        .product-photo:focus-visible {
+          outline-offset: -4px;
         }
 
+        .modal-sheet {
+          animation: modal-in 200ms cubic-bezier(0.23, 1, 0.32, 1);
+        }
+        @keyframes modal-in {
+          from { opacity: 0; transform: scale(0.98); }
+          to { opacity: 1; transform: scale(1); }
+        }
+        .modal-close,
+        .modal-press {
+          transition: transform 160ms cubic-bezier(0.23, 1, 0.32, 1);
+        }
+        .modal-close:active,
+        .modal-press:active {
+          transform: scale(0.97);
+        }
+        .ship-choice {
+          min-height: 44px;
+          transition: transform 160ms cubic-bezier(0.23, 1, 0.32, 1), background-color 160ms ease, color 160ms ease, border-color 160ms ease;
+        }
+        .ship-choice:active {
+          transform: scale(0.97);
+        }
+        .ship-choice:focus-visible,
+        .copy-press:focus-visible {
+          outline: 2px solid #111;
+          outline-offset: 2px;
+        }
+        .ship-form input:focus,
+        .ship-form textarea:focus {
+          outline: 2px solid #111;
+          outline-offset: 1px;
+        }
         .copy-press {
           box-shadow: 0 4px 0 #1f2937;
           transform: translateY(0);
-          transition: transform 0.08s ease, box-shadow 0.08s ease, filter 0.08s ease;
+          transition: transform 80ms cubic-bezier(0.23, 1, 0.32, 1), box-shadow 80ms cubic-bezier(0.23, 1, 0.32, 1), filter 80ms ease;
         }
         .copy-press:active {
           transform: translateY(4px);
           box-shadow: 0 0 0 #1f2937;
           filter: brightness(0.9);
+        }
+        .footer-press {
+          transition: transform 160ms cubic-bezier(0.23, 1, 0.32, 1);
+        }
+        .footer-press:active {
+          transform: scale(0.97);
+        }
+        .footer-press:focus-visible {
+          outline: 2px solid #111;
+          outline-offset: 2px;
+        }
+
+        .shift-card button {
+          transition: transform 160ms cubic-bezier(0.23, 1, 0.32, 1), background-color 160ms ease, color 160ms ease;
+        }
+        .shift-card button:active {
+          transform: scale(0.97);
+        }
+        .shift-card button:focus-visible {
+          outline: 2px solid #111;
+          outline-offset: 2px;
+        }
+        .shift-card .shift-photo {
+          display: block;
+          width: 100%;
+          padding: 0;
+          border: 0;
+          background: #E8EEF5;
+          cursor: zoom-in;
+        }
+        .shift-card .shift-photo:focus-visible {
+          outline-offset: -4px;
+        }
+        .shift-reveal {
+          display: grid;
+          grid-template-rows: 0fr;
+          transition: grid-template-rows 200ms cubic-bezier(0.23, 1, 0.32, 1);
+        }
+        .shift-reveal[data-open="true"] {
+          grid-template-rows: 1fr;
+          margin-top: 12px;
+        }
+        .shift-reveal > div {
+          overflow: hidden;
+          min-height: 0;
+          opacity: 0;
+          transition: opacity 200ms cubic-bezier(0.23, 1, 0.32, 1);
+        }
+        .shift-reveal[data-open="true"] > div {
+          opacity: 1;
+        }
+        @media (prefers-reduced-motion: reduce) {
+          .shift-card button,
+          .shift-reveal,
+          .shift-reveal > div,
+          .btn-3d,
+          .product-photo,
+          .modal-close,
+          .modal-press,
+          .ship-choice,
+          .copy-press,
+          .footer-press {
+            transition: none;
+          }
+          .modal-sheet,
+          .payme-active-btn {
+            animation: none;
+          }
+          .shift-card button:active,
+          .btn-3d:active,
+          .product-photo:active,
+          .modal-close:active,
+          .modal-press:active,
+          .ship-choice:active,
+          .copy-press:active,
+          .footer-press:active {
+            transform: none;
+          }
         }
       `}</style>
 
@@ -988,15 +1131,21 @@ export default function App() {
           </div>
         </div>
 
-        <div style={{ backgroundColor: '#fff', border: '3px solid #111', borderRadius: '18px', overflow: 'hidden', marginBottom: '12px', boxShadow: '0 8px 24px rgba(0,0,0,0.18)', color: '#111' }}>
-          <img
-            src="/shift-station.jpg"
-            alt="「夠鐘返工資訊站」電子屏幕"
-            fetchPriority="high"
-            decoding="async"
+        <div className="shift-card" style={{ backgroundColor: '#fff', border: '3px solid #111', borderRadius: '18px', overflow: 'hidden', marginBottom: '12px', boxShadow: '0 8px 24px rgba(0,0,0,0.18)', color: '#111' }}>
+          <button
+            type="button"
+            className="shift-photo"
+            aria-label="「夠鐘返工資訊站」電子屏幕，撳吓睇大圖"
             onClick={() => openPhotoPreview('/shift-station.jpg', '「夠鐘返工資訊站」電子屏幕')}
-            style={{ width: '100%', height: 'auto', display: 'block', cursor: 'zoom-in', backgroundColor: '#E8EEF5' }}
-          />
+          >
+            <img
+              src="/shift-station.jpg"
+              alt=""
+              fetchPriority="high"
+              decoding="async"
+              style={{ width: '100%', height: 'auto', display: 'block', backgroundColor: '#E8EEF5' }}
+            />
+          </button>
           <div style={{ padding: '16px', display: 'flex', flexDirection: 'column', gap: '12px' }}>
             <div style={{ display: 'flex', alignItems: 'flex-start', gap: '8px' }}>
               <h3 style={{ margin: 0, flex: 1, fontSize: '20px', fontWeight: 900, lineHeight: 1.3 }}>「夠鐘返工資訊站」電子屏幕</h3>
@@ -1017,45 +1166,47 @@ export default function App() {
               <div>用緊有任何問題，或者想許願新功能，隨時 DM 我 <a href="https://ig.me/m/nurseforgehk" target="_blank" rel="noreferrer" style={{ color: '#9D174D', fontWeight: 900 }}>@nurseforgehk</a>——你哋嘅意見係我繼續更新最大嘅動力！</div>
             </div>
             <div style={{ fontSize: '13px', fontWeight: 700, lineHeight: 1.55, color: '#333' }}>
-              撳下面「加入」就落單。醫護價要連同訂單 DM <a href="https://ig.me/m/nurseforgehk" target="_blank" rel="noreferrer" style={{ color: '#9D174D', fontWeight: 900 }}>@nurseforgehk</a> 影張職員證／學生證，遮住敏感資料，見到學校／公司名同有效日期就 OK。
+              撳下面「加入」就落單。醫護價要連同訂單 DM <a href="https://ig.me/m/nurseforgehk" target="_blank" rel="noreferrer" style={{ color: '#D63384', fontWeight: 900 }}>@nurseforgehk</a> 影張職員證／學生證，遮住敏感資料，見到學校／公司名同有效日期就 OK。
             </div>
-            <button
-              type="button"
-              aria-expanded={shiftDetailsOpen}
-              onClick={() => setShiftDetailsOpen((open) => !open)}
-              style={{ width: '100%', minHeight: '44px', padding: '10px 12px', borderRadius: '12px', border: '2px solid #111', backgroundColor: '#fff', color: '#111', fontWeight: 900, fontSize: '14px', cursor: 'pointer' }}
-            >
-              {shiftDetailsOpen ? '收起介紹' : '展開介紹'}
-            </button>
-            {shiftDetailsOpen && (
-              <div style={{ display: 'flex', flexDirection: 'column', gap: '12px', fontSize: '13px', fontWeight: 700, lineHeight: 1.65 }}>
-                <div>整咗塊插電就用得嘅小螢幕——「夠鐘返工資訊站」，而家開賣！</div>
-                <div>專為返 Shift 同日日趕車嘅大家而設。出門前擺喺檯頭望一眼，時間、天文台天氣、今日返咩更、樓下三條巴士線仲有幾耐到，仲會建議你帶唔帶遮出街，全部一目了然，唔使再不斷解鎖部電話睇幾個 App。</div>
-                <div>由電路、3D 外殼到寫 Code，全部都係 NurseForgeHK 一手一腳整出嚟。</div>
-                <div style={{ display: 'grid', gridTemplateColumns: '64px 1fr', gap: '6px 8px', backgroundColor: '#F7F6F1', borderRadius: '12px', padding: '12px' }}>
-                  <div style={{ color: '#3F4A2E' }}>尺寸</div>
-                  <div>54 × 90 × 13 mm</div>
-                  <div style={{ color: '#3F4A2E' }}>供電</div>
-                  <div>5V Type-C，或者 Android 線</div>
-                </div>
-                <div style={{ color: '#991B1B', fontWeight: 900, backgroundColor: '#FEF2F2', border: '2px solid #DC2626', borderRadius: '12px', padding: '10px 12px' }}>冇內置電池，要插電先用得。</div>
-                <div>
-                  <div style={{ fontWeight: 900, marginBottom: '8px' }}>盒入面有</div>
-                  <div style={{ position: 'relative' }}>
-                    <img
-                      src="/shift-box.jpg"
-                      alt="盒入面有電子屏幕、充電線、坐枱支架同屏幕筆"
-                      style={{ width: '100%', height: 'auto', display: 'block', borderRadius: '12px', border: '2px solid #111' }}
-                    />
-                    <span style={{ position: 'absolute', left: '10%', top: '16%', backgroundColor: '#111', color: '#fff', fontWeight: 900, fontSize: '12px', lineHeight: 1.2, padding: '4px 8px', borderRadius: '999px', whiteSpace: 'nowrap' }}>充電線</span>
-                    <span style={{ position: 'absolute', right: '8%', top: '8%', backgroundColor: '#111', color: '#fff', fontWeight: 900, fontSize: '12px', lineHeight: 1.2, padding: '4px 8px', borderRadius: '999px', whiteSpace: 'nowrap' }}>坐枱支架</span>
-                    <span style={{ position: 'absolute', left: '3%', bottom: '7%', backgroundColor: '#fff', color: '#111', fontWeight: 900, fontSize: '12px', lineHeight: 1.2, padding: '4px 8px', borderRadius: '999px', border: '2px solid #111', whiteSpace: 'nowrap' }}>電子屏幕</span>
-                    <span style={{ position: 'absolute', right: '8%', bottom: '8%', backgroundColor: '#111', color: '#fff', fontWeight: 900, fontSize: '12px', lineHeight: 1.2, padding: '4px 8px', borderRadius: '999px', whiteSpace: 'nowrap' }}>屏幕筆</span>
+            <div>
+              <button
+                type="button"
+                aria-expanded={shiftDetailsOpen}
+                onClick={() => setShiftDetailsOpen((open) => !open)}
+                style={{ width: '100%', minHeight: '44px', padding: '10px 12px', borderRadius: '12px', border: '2px solid #111', backgroundColor: '#fff', color: '#111', fontWeight: 900, fontSize: '14px', cursor: 'pointer' }}
+              >
+                {shiftDetailsOpen ? '收起介紹' : '展開介紹'}
+              </button>
+              <div className="shift-reveal" data-open={shiftDetailsOpen ? 'true' : 'false'}>
+                <div inert={shiftDetailsOpen ? undefined : true} aria-hidden={shiftDetailsOpen ? undefined : true} style={{ display: 'flex', flexDirection: 'column', gap: '12px', fontSize: '13px', fontWeight: 700, lineHeight: 1.65 }}>
+                  <div>整咗塊插電就用得嘅小螢幕——「夠鐘返工資訊站」，而家開賣！</div>
+                  <div>專為返 Shift 同日日趕車嘅大家而設。出門前擺喺檯頭望一眼，時間、天文台天氣、今日返咩更、樓下三條巴士線仲有幾耐到，仲會建議你帶唔帶遮出街，全部一目了然，唔使再不斷解鎖部電話睇幾個 App。</div>
+                  <div>由電路、3D 外殼到寫 Code，全部都係 NurseForgeHK 一手一腳整出嚟。</div>
+                  <div style={{ display: 'grid', gridTemplateColumns: '64px 1fr', gap: '8px', backgroundColor: '#F7F6F1', borderRadius: '12px', padding: '12px' }}>
+                    <div style={{ color: '#3F4A2E' }}>尺寸</div>
+                    <div>54 × 90 × 13 mm</div>
+                    <div style={{ color: '#3F4A2E' }}>供電</div>
+                    <div>5V Type-C，或者 Android 線</div>
+                  </div>
+                  <div style={{ color: '#991B1B', fontWeight: 900, backgroundColor: '#FEF2F2', border: '2px solid #DC2626', borderRadius: '12px', padding: '10px 12px' }}>冇內置電池，要插電先用得。</div>
+                  <div>
+                    <div style={{ fontWeight: 900, marginBottom: '8px' }}>盒入面有</div>
+                    <div style={{ position: 'relative' }}>
+                      <img
+                        src="/shift-box.jpg"
+                        alt="盒入面有電子屏幕、充電線、坐枱支架同屏幕筆"
+                        style={{ width: '100%', height: 'auto', display: 'block', borderRadius: '12px', border: '2px solid #111' }}
+                      />
+                      <span style={{ position: 'absolute', left: '10%', top: '16%', backgroundColor: '#111', color: '#fff', fontWeight: 900, fontSize: '12px', lineHeight: 1.2, padding: '4px 8px', borderRadius: '999px', whiteSpace: 'nowrap' }}>充電線</span>
+                      <span style={{ position: 'absolute', right: '8%', top: '8%', backgroundColor: '#111', color: '#fff', fontWeight: 900, fontSize: '12px', lineHeight: 1.2, padding: '4px 8px', borderRadius: '999px', whiteSpace: 'nowrap' }}>坐枱支架</span>
+                      <span style={{ position: 'absolute', left: '3%', bottom: '7%', backgroundColor: '#fff', color: '#111', fontWeight: 900, fontSize: '12px', lineHeight: 1.2, padding: '4px 8px', borderRadius: '999px', border: '2px solid #111', whiteSpace: 'nowrap' }}>電子屏幕</span>
+                      <span style={{ position: 'absolute', right: '8%', bottom: '8%', backgroundColor: '#111', color: '#fff', fontWeight: 900, fontSize: '12px', lineHeight: 1.2, padding: '4px 8px', borderRadius: '999px', whiteSpace: 'nowrap' }}>屏幕筆</span>
+                    </div>
                   </div>
                 </div>
               </div>
-            )}
-            <PreviewAdd count={items.shiftStation} onAdd={() => update('shiftStation', 1)} onSub={() => update('shiftStation', -1)} addText="加入" />
+            </div>
+            <PreviewAdd roomy count={items.shiftStation} onAdd={() => update('shiftStation', 1)} onSub={() => update('shiftStation', -1)} addText="加入" />
           </div>
         </div>
 
@@ -1224,18 +1375,20 @@ export default function App() {
         <div style={{ marginBottom: '26px' }}>
           <CatalogTitle>鎖匙扣系列</CatalogTitle>
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: '10px' }}>
-            <div style={{ gridColumn: '1 / -1', backgroundColor: '#fff', borderRadius: '15px', overflow: 'hidden', border: '1px solid #eee', boxShadow: '0 4px 12px rgba(0,0,0,0.08)', color: '#000' }}>
-              <img
-                src="/emo-versions.jpg"
-                alt="「emo人員」鎖匙扣 RN 同 APN"
-                fetchPriority="high"
-                decoding="async"
-                onClick={() => openPhotoPreview('/emo-versions.jpg', '「emo人員」鎖匙扣 RN / APN')}
-                style={{ width: '100%', height: 'auto', display: 'block', cursor: 'zoom-in', backgroundColor: '#F3F4F6' }}
-              />
-              <div style={{ padding: '8px 10px 10px', textAlign: 'center' }}>
+            <div style={{ gridColumn: '1 / -1', borderRadius: '12px', boxShadow: '0 3px 0 #111' }}>
+            <div style={{ backgroundColor: '#fff', borderRadius: '12px', overflow: 'hidden', border: '2px solid #111', color: '#000' }}>
+              <button type="button" className="product-photo" aria-label="「emo人員」鎖匙扣 RN 同 APN，撳吓睇大圖" onClick={() => openPhotoPreview('/emo-versions.jpg', '「emo人員」鎖匙扣 RN / APN')}>
+                <img
+                  src="/emo-versions.jpg"
+                  alt=""
+                  fetchPriority="high"
+                  decoding="async"
+                  style={{ width: '100%', height: 'auto', display: 'block', backgroundColor: '#F3F4F6' }}
+                />
+              </button>
+              <div style={{ padding: '8px 10px 12px', textAlign: 'center' }}>
                 <div style={{ fontSize: '13px', fontWeight: '900' }}>「emo人員」鎖匙扣</div>
-                <div style={{ fontSize: '12px', color: '#77815C', fontWeight: '900' }}>$38</div>
+                <div style={{ fontSize: '13px', color: '#3F4A2E', fontWeight: '900' }}>$38</div>
                 <div style={{ fontSize: '11px', fontWeight: '800', color: '#374151', marginTop: '2px' }}>左：APN（紅框）　·　右：RN（間條）</div>
                 <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '8px', marginTop: '6px', textAlign: 'left' }}>
                   <div>
@@ -1248,6 +1401,7 @@ export default function App() {
                   </div>
                 </div>
               </div>
+            </div>
             </div>
             {[
               { img: 'sick', title: '不想上班', price: '$28', actions: [{ key: 'keyringNoWork' }] },
@@ -1308,16 +1462,16 @@ export default function App() {
       </div>
 
       <div style={{ width: '100%', maxWidth: '480px', margin: '0 auto', display: 'flex', flexDirection: 'column', gap: '25px' }}>
-        <div style={formCardStyle}>
+        <div className="ship-form" style={formCardStyle}>
           <Section
             title="🚚 配送及個人資訊"
             action={
-              <button type="button" onClick={clearShipping} style={{ ...clearBtnStyle, padding: '6px 10px', fontSize: '12px', flexShrink: 0 }}>
+              <button type="button" className="modal-press" onClick={clearShipping} style={{ ...clearBtnStyle, minHeight: '44px', padding: '8px 12px', fontSize: '13px', flexShrink: 0 }}>
                 清空個人資料
               </button>
             }
           >
-            <p style={privacyNoticeStyle}>🛡️ 訂單只會留喺你部手機，方便去完 PayMe 返嚟再複製。網站唔會把資料上傳。</p>
+            <p style={{ ...privacyNoticeStyle, fontSize: '13px', color: '#333', lineHeight: 1.5 }}>🛡️ 訂單只會留喺你部手機，方便去完 PayMe 返嚟再複製。網站唔會把資料上傳。</p>
             {hasClicker && <p style={{ color: '#dc3545', fontSize: '11px', fontWeight: 'bold', marginBottom: '8px' }}>⚠️ 由於選購了 Clicker，只能選順豐。</p>}
             
             <div style={{ display: 'flex', gap: '10px', marginBottom: '10px' }}>
@@ -1352,8 +1506,8 @@ export default function App() {
             
             <input placeholder="備註" style={inputStyle} value={shipping.remarks} onChange={e => setShipping({...shipping, remarks: e.target.value})} />
             
-            <div style={{ marginTop: '12px', padding: '12px', backgroundColor: '#F4F6F0', borderRadius: '12px', border: '1px solid #77815C' }}>
-              <label style={{ fontSize: '12px', fontWeight: 'bold', color: '#77815C', display: 'block', marginBottom: '6px' }}>
+            <div style={{ marginTop: '12px', padding: '12px', backgroundColor: '#F4F6F0', borderRadius: '12px', border: '2px solid #3F4A2E' }}>
+              <label style={{ fontSize: '13px', fontWeight: '900', color: '#3F4A2E', display: 'block', marginBottom: '8px' }}>
                 🎟️ 優惠碼 (請輸入大楷字母):
               </label>
               <input 
@@ -1380,9 +1534,9 @@ export default function App() {
       <div style={{ marginTop: '40px', display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
         <div style={orderDraftStyle}>
           <div style={orderHeaderStyle}>
-            <h2 style={{ margin: 0, fontSize: '22px', fontWeight: '900', color: '#77815C' }}>NurseForgeHK 執貨單</h2>
+            <h2 style={{ margin: 0, fontSize: '22px', fontWeight: '900', color: '#3F4A2E' }}>NurseForgeHK 執貨單</h2>
             
-            <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '10px', color: '#666' }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '12px', color: '#333', fontWeight: 800 }}>
               <span>ID: {orderId}{isPromoApplied ? ' (MK)' : ''}</span>
               <span>DATE: {today}</span>
             </div>
@@ -1408,7 +1562,7 @@ export default function App() {
             {activeProducts.map((p, i) => (
               <div key={i} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: '8px', fontSize: '13px', marginBottom: '6px' }}>
                 <span style={{ flex: 1, minWidth: 0, lineHeight: 1.4 }}>
-                  {p.name} <b style={{ color: '#77815C' }}>x{p.shipQty ?? p.qty}</b>
+                  {p.name} <b style={{ color: '#3F4A2E' }}>x{p.shipQty ?? p.qty}</b>
                   {p.detail && <span style={{ display: 'block', fontSize: '11px', fontWeight: 'bold', color: '#3f4a2e' }}>{p.detail}</span>}
                 </span>
                 <span style={{ fontWeight: 'bold', flexShrink: 0 }}>${p.lineTotal ?? p.qty * p.price}</span>
@@ -1421,7 +1575,7 @@ export default function App() {
                 原價: HKD ${rawTotal}
               </div>
             )}
-            <div style={{ fontSize: '24px', fontWeight: '900', color: '#77815C' }}>Total: HKD ${total}</div>
+            <div style={{ fontSize: '24px', fontWeight: '900', color: '#3F4A2E' }}>Total: HKD ${total}</div>
           </div>
           {renderCopyButton(true)}
           {copyState === 'copied' && (
@@ -1445,8 +1599,9 @@ export default function App() {
             />
             <button
               type="button"
+              className="modal-press"
               onClick={() => { setCopyState('copied'); setCopyFallback(''); }}
-              style={{ display: 'block', width: '100%', marginTop: '8px', padding: '12px', backgroundColor: '#111', color: '#fff', border: 'none', borderRadius: '30px', fontWeight: 900, cursor: 'pointer' }}
+              style={{ display: 'block', width: '100%', minHeight: '44px', marginTop: '8px', padding: '12px', backgroundColor: '#111', color: '#fff', border: 'none', borderRadius: '30px', fontWeight: 900, cursor: 'pointer' }}
             >
               我已經複製好
             </button>
@@ -1469,7 +1624,7 @@ export default function App() {
 
       {showIvCalc && (
         <div onClick={() => setShowIvCalc(false)} style={{ position: 'fixed', inset: 0, backgroundColor: ivTheme.overlay, zIndex: 2500, display: 'flex', alignItems: 'flex-start', justifyContent: 'center', padding: '28px 12px', overflowY: 'auto', transition: 'background-color 0.2s ease' }}>
-        <div onClick={(e) => e.stopPropagation()} style={{ width: '100%', maxWidth: '480px' }}>
+        <div onClick={(e) => e.stopPropagation()} className="modal-sheet" role="dialog" aria-modal="true" aria-label="點滴計算器" style={{ width: '100%', maxWidth: '480px' }}>
         <div style={{
           backgroundColor: ivTheme.sheet,
           borderRadius: '24px',
@@ -1482,13 +1637,14 @@ export default function App() {
         }}>
           <button
             type="button"
+            className="modal-close"
             aria-label="關閉點滴計算器"
             onClick={() => setShowIvCalc(false)}
-            style={{ position: 'absolute', top: '12px', right: '12px', width: '36px', height: '36px', borderRadius: '50%', border: '2px solid #111', backgroundColor: '#fff', color: '#111', fontSize: '22px', fontWeight: '900', lineHeight: 1, cursor: 'pointer' }}
+            style={{ position: 'absolute', top: '12px', right: '12px', width: '44px', height: '44px', borderRadius: '50%', border: '2px solid #111', backgroundColor: '#fff', color: '#111', fontSize: '22px', fontWeight: '900', lineHeight: 1, cursor: 'pointer' }}
           >
             ×
           </button>
-          <h3 style={{ margin: '0 40px 14px 0', fontSize: '18px', fontWeight: '900', color: ivTheme.border }}>
+          <h3 style={{ margin: '0 52px 14px 0', fontSize: '18px', fontWeight: '900', color: ivTheme.border }}>
             💧 點滴直式
           </h3>
 
@@ -1537,12 +1693,14 @@ export default function App() {
               </div>
               <button
                 type="button"
+                className="modal-press"
                 onClick={() => setIvTimeUnit(u => u === 'mins' ? 'hrs' : 'mins')}
                 style={{
                   backgroundColor: ivTheme.button,
                   color: '#fff',
                   border: 'none',
                   borderRadius: '12px',
+                  minHeight: '44px',
                   padding: '10px 14px',
                   fontSize: '15px',
                   fontWeight: '900',
@@ -1650,28 +1808,28 @@ export default function App() {
         </div>
       )}
 
-      <div style={footerStyle}>
+      <footer style={footerStyle}>
         <div style={{ width: '100%', maxWidth: '480px' }}>
           
           <div style={bottomTotalCardStyle}>
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '6px' }}>
-               <div style={{ display: 'flex', alignItems: 'baseline', gap: '4px' }}>
-                 <span style={{ fontSize: '12px', fontWeight: 'bold', color: '#666' }}>總額：</span>
-                 <span style={{ fontSize: '18px', fontWeight: '900', color: '#77815C' }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '8px' }}>
+               <div style={{ display: 'flex', alignItems: 'baseline', gap: '4px', flexWrap: 'wrap' }}>
+                 <span style={{ fontSize: '13px', fontWeight: 900, color: '#111' }}>總額：</span>
+                 <span style={{ fontSize: '22px', fontWeight: 900, color: '#3F4A2E' }}>
                    HKD ${total}
                  </span>
-                 {isPromoApplied && <span style={{ fontSize: '10px', color: '#2E7D32', fontWeight: 'bold' }}>(已打9折)</span>}
+                 {isPromoApplied && <span style={{ fontSize: '12px', color: '#2E7D32', fontWeight: 900 }}>(已打9折)</span>}
                </div>
-               <button type="button" onClick={clearAll} style={clearBtnStyle}>🗑️ 清空</button>
+               <button type="button" className="footer-press" onClick={clearAll} style={{ ...clearBtnStyle, flexShrink: 0 }}>🗑️ 清空</button>
             </div>
             
-            <div style={{ borderTop: '1px dashed #e2e8f0', marginTop: '5px', paddingTop: '4px', textAlign: 'center', lineHeight: '1.2' }}>
+            <div style={{ borderTop: '1px dashed #C5CBB8', marginTop: '8px', paddingTop: '8px', textAlign: 'center', lineHeight: 1.4 }}>
               {!isFreeSF ? (
-                <span style={{ fontSize: '11px', fontWeight: 'bold', color: '#b97a00' }}>
-                  💡 再買多 <b style={{ fontSize: '12px', color: '#dc3545' }}>${FREE_SF_MIN - total}</b> 享順豐站/智能櫃免運費！
+                <span style={{ fontSize: '13px', fontWeight: 800, color: '#3F4A2E' }}>
+                  💡 再買多 <b style={{ fontSize: '13px', color: '#991B1B' }}>${FREE_SF_MIN - total}</b> 享順豐站/智能櫃免運費！
                 </span>
               ) : (
-                <span style={{ fontSize: '11px', fontWeight: 'bold', color: '#2E7D32' }}>
+                <span style={{ fontSize: '13px', fontWeight: 800, color: '#2E7D32' }}>
                   🎉 已滿 ${FREE_SF_MIN}！已享順豐站/智能櫃免運費！
                 </span>
               )}
@@ -1679,14 +1837,14 @@ export default function App() {
           </div>
           
           {renderCopyButton()}
-          <p style={{ margin: '8px 0 0', fontSize: '12px', lineHeight: 1.45, fontWeight: 800, color: '#9a3412', textAlign: 'center' }}>
+          <p style={{ margin: '8px 0 0', fontSize: '13px', lineHeight: 1.45, fontWeight: 800, color: '#991B1B', textAlign: 'center' }}>
             PayMe 付款訊息請寫低你嘅 IG 帳號名。付咗錢如果冇傳訂單，我唔知筆錢係邊個。
           </p>
-          <div style={{ marginTop: '6px' }}>
+          <div style={{ marginTop: '8px' }}>
             {paymeLockedReason === '' ? (
               <button
                 type="button"
-                className="payme-active-btn"
+                className="payme-active-btn footer-press"
                 style={{ ...paymeBtnStyle, border: 'none', cursor: 'pointer' }}
                 onClick={() => {
                   copyOrder();
@@ -1696,32 +1854,33 @@ export default function App() {
                 🌟 立即 PayMe 付款
               </button>
             ) : (
-              <div style={paymeBtnDisabledStyle}>
+              <div role="status" style={paymeBtnDisabledStyle}>
                 {paymeLockedReason}
               </div>
             )}
           </div>
           
-          <div style={{ marginTop: '6px', textAlign: 'center', fontSize: '11px', color: '#888', fontWeight: '700' }}>
+          <div style={{ marginTop: '8px', textAlign: 'center', fontSize: '12px', color: '#3F4A2E', fontWeight: 800 }}>
             呢個網站係我自己寫㗎:D
           </div>
         </div>
-      </div>
+      </footer>
       {showStoreStock && (
         <div onClick={() => setShowStoreStock(false)} style={{ position: 'fixed', inset: 0, backgroundColor: 'rgba(17,17,17,0.62)', zIndex: 2550, display: 'flex', alignItems: 'flex-start', justifyContent: 'center', padding: '28px 12px', overflowY: 'auto' }}>
-          <div onClick={(e) => e.stopPropagation()} style={{ width: '100%', maxWidth: '480px', backgroundColor: '#fff', borderRadius: '24px', padding: '20px 16px', color: '#111', position: 'relative', border: '3px solid #B81D13' }}>
+          <div onClick={(e) => e.stopPropagation()} className="modal-sheet" role="dialog" aria-modal="true" aria-label="門市現貨" style={{ width: '100%', maxWidth: '480px', backgroundColor: '#fff', borderRadius: '24px', padding: '20px 16px', color: '#111', position: 'relative', border: '3px solid #B81D13' }}>
             <button
               type="button"
+              className="modal-close"
               aria-label="關閉門市現貨"
               onClick={() => setShowStoreStock(false)}
-              style={{ position: 'absolute', top: '12px', right: '12px', width: '36px', height: '36px', borderRadius: '50%', border: '2px solid #111', backgroundColor: '#fff', color: '#111', fontSize: '22px', fontWeight: '900', lineHeight: 1, cursor: 'pointer' }}
+              style={{ position: 'absolute', top: '12px', right: '12px', width: '44px', height: '44px', borderRadius: '50%', border: '2px solid #111', backgroundColor: '#fff', color: '#111', fontSize: '22px', fontWeight: '900', lineHeight: 1, cursor: 'pointer' }}
             >
               ×
             </button>
-            <h3 style={{ margin: '0 36px 8px 0', fontSize: '18px', fontWeight: '900', color: '#B81D13' }}>🏬 門市現貨</h3>
+            <h3 style={{ margin: '0 52px 8px 0', fontSize: '18px', fontWeight: '900', color: '#B81D13' }}>🏬 門市現貨</h3>
             <p style={{ margin: '0 0 12px', fontSize: '13px', fontWeight: '800', color: '#B81D13', backgroundColor: '#FFF0F5', borderRadius: '10px', padding: '8px 10px', lineHeight: 1.5 }}>門市現場商品全部九折。最終價錢以門市為準。</p>
             {STORE_STOCK.map((item) => (
-              <div key={item.name} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', gap: '10px', padding: '10px 0', borderBottom: '1px solid #eee' }}>
+              <div key={item.name} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', gap: '12px', padding: '12px 0', borderBottom: '1px solid #eee' }}>
                 <span style={{ fontSize: '14px', fontWeight: '800' }}>{item.name}</span>
                 <span style={{ flexShrink: 0, fontSize: '16px', fontWeight: '900', color: '#B81D13' }}>${item.price}</span>
               </div>
@@ -1732,16 +1891,17 @@ export default function App() {
       )}
       {showCodes && (
         <div onClick={() => setShowCodes(false)} style={{ position: 'fixed', inset: 0, backgroundColor: 'rgba(17,17,17,0.62)', zIndex: 2600, display: 'flex', alignItems: 'flex-start', justifyContent: 'center', padding: '28px 12px', overflowY: 'auto' }}>
-          <div onClick={(e) => e.stopPropagation()} style={{ width: '100%', maxWidth: '480px', backgroundColor: '#fff', borderRadius: '24px', padding: '20px 16px', color: '#111', position: 'relative' }}>
+          <div onClick={(e) => e.stopPropagation()} className="modal-sheet" role="dialog" aria-modal="true" aria-label="貨品代碼" style={{ width: '100%', maxWidth: '480px', backgroundColor: '#fff', borderRadius: '24px', padding: '20px 16px', color: '#111', position: 'relative', border: '3px solid #111' }}>
             <button
               type="button"
+              className="modal-close"
               aria-label="關閉貨品代碼"
               onClick={() => setShowCodes(false)}
-              style={{ position: 'absolute', top: '12px', right: '12px', width: '36px', height: '36px', borderRadius: '50%', border: '2px solid #111', backgroundColor: '#fff', color: '#111', fontSize: '22px', fontWeight: '900', lineHeight: 1, cursor: 'pointer' }}
+              style={{ position: 'absolute', top: '12px', right: '12px', width: '44px', height: '44px', borderRadius: '50%', border: '2px solid #111', backgroundColor: '#fff', color: '#111', fontSize: '22px', fontWeight: '900', lineHeight: 1, cursor: 'pointer' }}
             >
               ×
             </button>
-            <h3 style={{ margin: '0 36px 12px 0', fontSize: '18px', fontWeight: '900', color: '#77815C' }}>貨品代碼</h3>
+            <h3 style={{ margin: '0 52px 12px 0', fontSize: '18px', fontWeight: '900', color: '#3F4A2E' }}>貨品代碼</h3>
             {!codeUnlocked ? (
               <form
                 onSubmit={(e) => {
@@ -1765,7 +1925,7 @@ export default function App() {
                   style={{ ...inputStyle, marginBottom: '8px' }}
                 />
                 {codePasswordWrong && <p style={{ margin: '0 0 8px', fontSize: '12px', fontWeight: '800', color: '#B91C1C' }}>密碼不正確</p>}
-                <button type="submit" style={{ display: 'block', width: '100%', padding: '12px', border: 'none', borderRadius: '30px', backgroundColor: '#111', color: '#fff', fontWeight: 900, fontSize: '15px', cursor: 'pointer' }}>
+                <button type="submit" className="modal-press" style={{ display: 'block', width: '100%', minHeight: '44px', padding: '12px', border: 'none', borderRadius: '30px', backgroundColor: '#111', color: '#fff', fontWeight: 900, fontSize: '15px', cursor: 'pointer' }}>
                   進入
                 </button>
               </form>
@@ -1773,6 +1933,7 @@ export default function App() {
             <>
             <button
               type="button"
+              className="modal-press"
               onClick={() => {
                 const text = productCodeText();
                 const legacyOk = copyPlainText(text);
@@ -1783,7 +1944,7 @@ export default function App() {
                   finish(legacyOk);
                 }
               }}
-              style={{ display: 'block', width: '100%', marginBottom: '12px', padding: '12px', border: 'none', borderRadius: '30px', backgroundColor: '#111', color: '#fff', fontWeight: 900, fontSize: '15px', cursor: 'pointer' }}
+              style={{ display: 'block', width: '100%', minHeight: '44px', marginBottom: '12px', padding: '12px', border: 'none', borderRadius: '30px', backgroundColor: '#111', color: '#fff', fontWeight: 900, fontSize: '15px', cursor: 'pointer' }}
             >
               {codeCopyState === 'copied' ? '已複製全部代碼' : '一鍵複製全部代碼'}
             </button>
@@ -1794,11 +1955,11 @@ export default function App() {
               const showGroup = index === 0 || item.group !== PRODUCT_CODES[index - 1].group;
               return (
                 <div key={item.name}>
-                  {showGroup && <div style={{ margin: index === 0 ? '0 0 6px' : '12px 0 6px', fontSize: '13px', fontWeight: '900', color: '#77815C' }}>{item.group}</div>}
-                  <div style={{ display: 'grid', gridTemplateColumns: '1fr auto auto', gap: '8px', alignItems: 'center', padding: '7px 0', borderBottom: '1px solid #eee', fontSize: '13px' }}>
+                  {showGroup && <div style={{ margin: index === 0 ? '0 0 8px' : '12px 0 8px', fontSize: '13px', fontWeight: '900', color: '#3F4A2E' }}>{item.group}</div>}
+                  <div style={{ display: 'grid', gridTemplateColumns: '1fr auto auto', gap: '8px', alignItems: 'center', padding: '8px 0', borderBottom: '1px solid #eee', fontSize: '13px' }}>
                     <span style={{ fontWeight: '700' }}>{item.name}</span>
                     <span style={{ fontWeight: '900', color: '#111' }}>{item.code}</span>
-                    <span style={{ fontWeight: '900', color: '#77815C', minWidth: '42px', textAlign: 'right' }}>${item.price}</span>
+                    <span style={{ fontWeight: '900', color: '#3F4A2E', minWidth: '42px', textAlign: 'right' }}>${item.price}</span>
                   </div>
                 </div>
               );
@@ -1833,7 +1994,7 @@ const STORE_STOCK = [
   { name: '不想上班', price: 28 }
 ];
 const formCardStyle: any = { backgroundColor: '#fff', padding: '25px', borderRadius: '24px', boxShadow: '0 10px 40px rgba(0,0,0,0.15)', color: '#000' };
-const inputStyle: any = { width: '100%', padding: '12px', borderRadius: '10px', border: '2px solid #ddd', fontSize: '15px', marginBottom: '8px' };
+const inputStyle: any = { width: '100%', padding: '12px', borderRadius: '10px', border: '2px solid #ddd', fontSize: '16px', marginBottom: '8px' };
 
 // 🔘 升級：低調而有質感的 3D 加減按鈕樣式
 const btnStyle: any = { 
@@ -1850,38 +2011,40 @@ const btnStyle: any = {
   color: '#444'
 };
 
-const footerStyle: any = { position: 'fixed', bottom: '0', left: '0', width: '100%', backgroundColor: '#fff', padding: '8px 12px 12px 12px', borderTop: '1px solid #e5e5e5', display: 'flex', justifyContent: 'center', zIndex: 1000, boxShadow: '0 -4px 18px rgba(0,0,0,0.08)' };
-const bottomTotalCardStyle: any = { backgroundColor: '#F9FAF6', padding: '6px 10px', borderRadius: '12px', border: '1.5px solid #77815C', marginBottom: '6px' };
-const clearBtnStyle: any = { padding: '3px 8px', color: '#dc3545', border: '1px solid #dc3545', borderRadius: '6px', fontSize: '11px', fontWeight: 'bold', cursor: 'pointer', backgroundColor: '#fff' };
-const paymeBtnStyle: any = { display: 'block', width: '100%', padding: '10px 12px', backgroundColor: '#FF002B', color: '#fff', textDecoration: 'none', borderRadius: '30px', textAlign: 'center', fontWeight: '900', fontSize: '15px', boxShadow: '0 3px 10px rgba(255, 0, 43, 0.25)' };
-const paymeBtnDisabledStyle: any = { display: 'block', width: '100%', padding: '10px 12px', backgroundColor: '#e0e0e0', color: '#666', borderRadius: '30px', textAlign: 'center', fontWeight: '900', fontSize: '12px', cursor: 'not-allowed' };
+const footerStyle: any = { position: 'fixed', bottom: '0', left: '0', width: '100%', backgroundColor: '#fff', padding: '12px 12px 16px', borderTop: '3px solid #111', display: 'flex', justifyContent: 'center', zIndex: 1000, boxShadow: '0 -8px 24px rgba(17,17,17,0.12)' };
+const bottomTotalCardStyle: any = { backgroundColor: '#F7F6F1', padding: '12px', borderRadius: '12px', border: '2px solid #3F4A2E', marginBottom: '8px' };
+const clearBtnStyle: any = { minHeight: '44px', padding: '8px 12px', color: '#991B1B', border: '2px solid #DC2626', borderRadius: '12px', fontSize: '13px', fontWeight: 900, cursor: 'pointer', backgroundColor: '#fff' };
+const paymeBtnStyle: any = { display: 'block', width: '100%', minHeight: '44px', padding: '12px', backgroundColor: '#FF002B', color: '#fff', textDecoration: 'none', borderRadius: '30px', textAlign: 'center', fontWeight: '900', fontSize: '15px', boxShadow: '0 3px 10px rgba(255, 0, 43, 0.25)' };
+const paymeBtnDisabledStyle: any = { display: 'flex', alignItems: 'center', justifyContent: 'center', width: '100%', minHeight: '44px', padding: '12px', backgroundColor: '#e0e0e0', color: '#333', borderRadius: '30px', textAlign: 'center', fontWeight: '900', fontSize: '13px', lineHeight: 1.4 };
 const capNoticeStyle: any = { backgroundColor: '#FEF08A', padding: '14px 16px', borderRadius: '16px', marginBottom: '16px', border: '3px solid #DC2626', textAlign: 'center', width: '95%', maxWidth: '380px', boxShadow: '0 6px 20px rgba(0,0,0,0.15)', color: '#000' };
 const orderDraftStyle: any = { backgroundColor: '#fff', padding: '15px', width: '95%', maxWidth: '380px', border: '4px solid #77815C', color: '#000' };
 const orderHeaderStyle: any = { borderBottom: '2px solid #77815C', paddingBottom: '8px', marginBottom: '10px', textAlign: 'center' };
 const orderInfoBoxStyle: any = { fontSize: '12px', marginBottom: '10px', lineHeight: '1.4', backgroundColor: '#f9f9f9', padding: '10px', borderRadius: '8px' };
 const addressPreviewStyle: any = { fontSize: '11px', backgroundColor: '#fff', padding: '4px', borderRadius: '4px', border: '1px solid #f0f0f0', display: 'block', marginTop: '4px' };
 const orderTotalAreaStyle: any = { borderTop: '2px dashed #eee', marginTop: '10px', paddingTop: '8px', textAlign: 'right' };
-const quoteAreaStyle: any = { marginTop: '10px', padding: '8px 5px', borderTop: '1px solid #eee', fontSize: '11px', color: '#77815C', fontWeight: 'bold', textAlign: 'center' };
+const quoteAreaStyle: any = { marginTop: '10px', padding: '8px 5px', borderTop: '1px solid #eee', fontSize: '12px', color: '#3F4A2E', fontWeight: 'bold', textAlign: 'center' };
 const agreementBoxStyle: any = { width: '95%', maxWidth: '380px', marginTop: '20px', padding: '18px', backgroundColor: '#FFF9E6', borderRadius: '16px', border: '2px solid #FFCC00' };
 const igLinkBtnStyle: any = { flex: 1, padding: '10px', borderRadius: '12px', background: 'linear-gradient(45deg, #f09433, #e6683c, #dc2743, #cc2366, #bc1888)', color: '#fff', textDecoration: 'none', fontSize: '12px', fontWeight: 'bold', textAlign: 'center' };
 const privacyNoticeStyle: any = { fontSize: '11px', color: '#666', marginBottom: '10px' };
 
 // COMPONENTS
-function PreviewAdd({ count, onAdd, onSub, label, addText, compact }: any) {
+function PreviewAdd({ count, onAdd, onSub, label, addText, compact, roomy }: any) {
   const stop = (e: any) => e.stopPropagation();
+  const press = roomy ? undefined : 'btn-3d';
   if (!count) {
     return (
       <button
         type="button"
-        className="btn-3d"
+        className={press}
         onClick={(e) => { stop(e); onAdd(); }}
         style={{
           marginTop: compact ? '4px' : '8px',
           width: '100%',
-          padding: compact ? '5px 2px' : '9px 10px',
-          borderRadius: '8px',
-          border: '1px solid #77815C',
-          backgroundColor: '#77815C',
+          minHeight: compact ? undefined : '44px',
+          padding: compact ? '5px 2px' : '10px',
+          borderRadius: compact ? '8px' : '12px',
+          border: '1px solid #3F4A2E',
+          backgroundColor: '#3F4A2E',
           color: '#fff',
           fontSize: compact ? '11px' : '14px',
           fontWeight: '900',
@@ -1893,11 +2056,12 @@ function PreviewAdd({ count, onAdd, onSub, label, addText, compact }: any) {
       </button>
     );
   }
+  const step = roomy ? '44px' : compact ? '26px' : '28px';
   return (
-    <div onClick={stop} style={{ marginTop: compact ? '4px' : '8px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '4px', width: '100%' }}>
-      <button type="button" className="btn-3d" onClick={onSub} style={{ ...btnStyle, width: compact ? '26px' : '28px', height: compact ? '26px' : '28px', fontSize: '14px', flex: '0 0 auto' }}>-</button>
-      <span style={{ fontSize: compact ? '12px' : '15px', fontWeight: '900', color: '#77815C', flex: 1, textAlign: 'center' }}>{label ? `${label} ${count}` : count}</span>
-      <button type="button" className="btn-3d" onClick={onAdd} style={{ ...btnStyle, width: compact ? '26px' : '28px', height: compact ? '26px' : '28px', fontSize: '14px', flex: '0 0 auto' }}>+</button>
+    <div onClick={stop} style={{ marginTop: compact ? '4px' : '8px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: roomy ? '8px' : '4px', width: '100%' }}>
+      <button type="button" className={press} aria-label="減少" onClick={onSub} style={{ ...btnStyle, width: step, height: step, fontSize: roomy ? '16px' : '14px', flex: '0 0 auto' }}>-</button>
+      <span style={{ fontSize: compact ? '12px' : '15px', fontWeight: '900', color: '#3F4A2E', flex: 1, textAlign: 'center' }}>{label ? `${label} ${count}` : count}</span>
+      <button type="button" className={press} aria-label="增加" onClick={onAdd} style={{ ...btnStyle, width: step, height: step, fontSize: roomy ? '16px' : '14px', flex: '0 0 auto' }}>+</button>
     </div>
   );
 }
@@ -1912,19 +2076,24 @@ function CatalogTitle({ children }: any) {
 
 function ShowcaseCardMini({ img, title, price, actions, countOf, onAdd, onSub }: any) { 
   return ( 
+    <div style={{ borderRadius: '12px', boxShadow: '0 3px 0 #111' }}>
     <div 
+      className="product-card"
       style={{ 
-        backgroundColor: '#fff', borderRadius: '15px', overflow: 'hidden', textAlign: 'center', border: '1px solid #eee', boxShadow: '0 4px 12px rgba(0,0,0,0.08)'
+        backgroundColor: '#fff', borderRadius: '12px', overflow: 'hidden', textAlign: 'center', border: '2px solid #111'
       }}
     >
-      <img src={img} alt={title} loading="lazy" decoding="async" onClick={() => openPhotoPreview(img, title)} style={{ width: '100%', aspectRatio: '1/1', objectFit: 'cover', display: 'block', cursor: 'zoom-in' }} />
-      <div style={{ padding: '6px' }}>
-        <div style={{ fontSize: '11px', fontWeight: 'bold', color: '#000' }}>{title}</div>
-        <div style={{ fontSize: '12px', color: '#77815C', fontWeight: '900' }}>{price}</div>
+      <button type="button" className="product-photo" aria-label={`${title}，撳吓睇大圖`} onClick={() => openPhotoPreview(img, title)}>
+        <img src={img} alt="" loading="lazy" decoding="async" style={{ width: '100%', aspectRatio: '1/1', objectFit: 'cover', display: 'block' }} />
+      </button>
+      <div style={{ padding: '8px' }}>
+        <div style={{ fontSize: '13px', fontWeight: 900, color: '#111', lineHeight: 1.3 }}>{title}</div>
+        <div style={{ fontSize: '13px', color: '#3F4A2E', fontWeight: 900, marginTop: '2px' }}>{price}</div>
         {actions?.map((action: any) => (
-          <PreviewAdd key={action.key} compact label={action.label} count={countOf(action.key)} onAdd={() => onAdd(action.key)} onSub={() => onSub(action.key)} />
+          <PreviewAdd key={action.key} label={action.label} count={countOf(action.key)} onAdd={() => onAdd(action.key)} onSub={() => onSub(action.key)} />
         ))}
       </div>
+    </div>
     </div> 
   ); 
 }
@@ -1933,14 +2102,16 @@ function ColorShowcaseMini({ img, title, sub, price, count, onAdd, onSub }: any)
   return (
     <div 
       style={{
-        backgroundColor: '#fff', borderRadius: '8px', overflow: 'hidden', textAlign: 'center', border: '1px solid #ddd'
+        backgroundColor: '#fff', borderRadius: '8px', overflow: 'hidden', textAlign: 'center', border: '2px solid #111'
       }}
     >
-      <img src={img} alt={title} loading="lazy" decoding="async" onClick={() => openPhotoPreview(img, title)} style={{ width: '100%', aspectRatio: '1/1', objectFit: 'cover', display: 'block', cursor: 'zoom-in' }} />
-      <div style={{ padding: '4px 2px 6px', fontSize: '10px', color: '#333', fontWeight: 'bold' }}>
+      <button type="button" className="product-photo" aria-label={`${title}，撳吓睇大圖`} onClick={() => openPhotoPreview(img, title)}>
+        <img src={img} alt="" loading="lazy" decoding="async" style={{ width: '100%', aspectRatio: '1/1', objectFit: 'cover', display: 'block' }} />
+      </button>
+      <div style={{ padding: '4px 4px 8px', fontSize: '10px', color: '#111', fontWeight: 900, lineHeight: 1.3 }}>
         {title}
-        {price && <span style={{ display: 'block', fontSize: '11px', color: price === '$58' ? '#77815C' : '#B91C1C', fontWeight: '900' }}>{price}</span>}
-        {sub && <span style={{ fontSize: '9px', color: '#77815C', display: 'block' }}>({sub})</span>}
+        {price && <span style={{ display: 'block', fontSize: '12px', color: price === '$58' ? '#3F4A2E' : '#B91C1C', fontWeight: '900', marginTop: '2px' }}>{price}</span>}
+        {sub && <span style={{ fontSize: '9px', color: '#3F4A2E', display: 'block' }}>({sub})</span>}
         {onAdd && <PreviewAdd compact count={count} onAdd={onAdd} onSub={onSub} />}
       </div>
     </div>
@@ -1965,7 +2136,7 @@ function Section({ title, badge, badgeColor, action, children }: any) {
   return (
     <div>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '8px', marginBottom: '15px' }}>
-        <h3 style={{ margin: 0, fontSize: '18px', fontWeight: '900', color: '#77815C' }}>{title}</h3>
+        <h3 style={{ margin: 0, fontSize: '18px', fontWeight: '900', color: '#3F4A2E' }}>{title}</h3>
         {action}
         {badge && (
           <span style={{ backgroundColor: badgeColor || '#2E7D32', color: '#fff', padding: '4px 8px', borderRadius: '12px', fontSize: '11px', fontWeight: 'bold' }}>
@@ -2062,17 +2233,19 @@ function Radio({ label, active, onClick }: any) {
   return (
     <button
       type="button"
+      aria-pressed={active}
+      className="ship-choice"
       onClick={onClick}
       style={{
         padding: '8px 14px',
+        minHeight: '44px',
         borderRadius: '20px',
-        border: active ? '2px solid #77815C' : '2px solid #ddd',
-        backgroundColor: active ? '#77815C' : '#fff',
-        color: active ? '#fff' : '#666',
-        fontSize: '12px',
-        fontWeight: 'bold',
-        cursor: 'pointer',
-        transition: 'all 0.2s ease'
+        border: active ? '2px solid #3F4A2E' : '2px solid #111',
+        backgroundColor: active ? '#3F4A2E' : '#fff',
+        color: active ? '#fff' : '#111',
+        fontSize: '13px',
+        fontWeight: 900,
+        cursor: 'pointer'
       }}
     >
       {label}

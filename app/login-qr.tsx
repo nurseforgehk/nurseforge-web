@@ -41,16 +41,17 @@ export function LoginQrTool({ onClose }: { onClose: () => void }) {
 
   return (
     <div onClick={onClose} style={{ position: 'fixed', inset: 0, backgroundColor: 'rgba(17,17,17,0.62)', zIndex: 2520, display: 'flex', alignItems: 'flex-start', justifyContent: 'center', padding: '28px 12px', overflowY: 'auto' }}>
-      <div onClick={(e) => e.stopPropagation()} style={{ width: '100%', maxWidth: '420px', backgroundColor: '#fff', borderRadius: '24px', padding: '20px 16px 16px', color: '#111', position: 'relative', border: '3px solid #111' }}>
+      <div onClick={(e) => e.stopPropagation()} className="modal-sheet" role="dialog" aria-modal="true" aria-label="QR code製作" style={{ width: '100%', maxWidth: '420px', backgroundColor: '#fff', borderRadius: '24px', padding: '20px 16px 16px', color: '#111', position: 'relative', border: '3px solid #111' }}>
         <button
           type="button"
+          className="modal-close"
           aria-label="關閉 QR code製作"
           onClick={onClose}
-          style={{ position: 'absolute', top: '12px', right: '12px', width: '36px', height: '36px', borderRadius: '50%', border: '2px solid #111', backgroundColor: '#fff', color: '#111', fontSize: '22px', fontWeight: '900', lineHeight: 1, cursor: 'pointer' }}
+          style={{ position: 'absolute', top: '12px', right: '12px', width: '44px', height: '44px', borderRadius: '50%', border: '2px solid #111', backgroundColor: '#fff', color: '#111', fontSize: '22px', fontWeight: '900', lineHeight: 1, cursor: 'pointer' }}
         >
           ×
         </button>
-        <h3 style={{ margin: '0 40px 8px 0', fontSize: '18px', fontWeight: '900' }}>QR code製作</h3>
+        <h3 style={{ margin: '0 52px 8px 0', fontSize: '18px', fontWeight: '900' }}>QR code製作</h3>
         <p style={{ margin: '0 0 6px', fontSize: '13px', lineHeight: 1.55, fontWeight: 700 }}>
           掃描器掃到之後，電腦會自動先打第一段，再撳 Tab，再打第二段，最後自動撳 Enter。
         </p>
@@ -99,8 +100,9 @@ export function LoginQrTool({ onClose }: { onClose: () => void }) {
               />
               <button
                 type="button"
+                className="modal-press"
                 onClick={() => setShowSecond((prev) => !prev)}
-                style={{ flexShrink: 0, border: '2px solid #111', background: '#fff', borderRadius: '12px', fontWeight: 900, padding: '0 12px', cursor: 'pointer' }}
+                style={{ flexShrink: 0, minHeight: '44px', border: '2px solid #111', background: '#fff', borderRadius: '12px', fontWeight: 900, padding: '0 12px', cursor: 'pointer' }}
               >
                 {showSecond ? '隱藏' : '顯示'}
               </button>
@@ -108,8 +110,9 @@ export function LoginQrTool({ onClose }: { onClose: () => void }) {
           </label>
           <button
             type="submit"
+            className="modal-press"
             disabled={!ready || busy}
-            style={{ marginTop: '4px', padding: '14px', border: 'none', borderRadius: '14px', backgroundColor: '#111', color: '#fff', fontSize: '16px', fontWeight: 900, cursor: ready && !busy ? 'pointer' : 'not-allowed', opacity: ready && !busy ? 1 : 0.4 }}
+            style={{ marginTop: '4px', minHeight: '44px', padding: '14px', border: 'none', borderRadius: '14px', backgroundColor: '#111', color: '#fff', fontSize: '16px', fontWeight: 900, cursor: ready && !busy ? 'pointer' : 'not-allowed', opacity: ready && !busy ? 1 : 0.4 }}
           >
             {busy ? '整緊…' : '整 QR code'}
           </button>
@@ -122,7 +125,8 @@ export function LoginQrTool({ onClose }: { onClose: () => void }) {
             <a
               href={image}
               download="qr-code.png"
-              style={{ display: 'block', marginTop: '10px', padding: '12px', borderRadius: '14px', border: '2px solid #111', color: '#111', fontWeight: 900, textDecoration: 'none' }}
+              className="modal-press"
+              style={{ display: 'block', marginTop: '10px', minHeight: '44px', padding: '12px', borderRadius: '14px', border: '2px solid #111', color: '#111', fontWeight: 900, textDecoration: 'none' }}
             >
               下載圖片
             </a>
