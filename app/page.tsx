@@ -865,15 +865,17 @@ export default function App() {
     setCopyFallback('');
   }, [orderText]);
 
-  const paymeLockedReason = !hasRealProducts
-    ? '請先揀選至少一件商品'
+  const formReady = shipping.name.trim() !== '' && shipping.phone.trim() !== '' && shipping.igName.trim() !== '' && shipping.address.trim() !== '';
+  const nextStep = !hasRealProducts
+    ? 'pick'
+    : !formReady
+    ? 'form'
     : !agreed
-    ? '請先剔選上方聲明'
-    : shipping.name.trim() === '' || shipping.phone.trim() === '' || shipping.igName.trim() === '' || shipping.address.trim() === ''
-    ? '請填妥姓名/IG/電話/詳細地址'
+    ? 'agree'
     : copyState !== 'copied'
-    ? '請先複製訂單文字，再去 PayMe'
-    : '';
+    ? 'copy'
+    : 'pay';
+  const goStep = (id: string) => document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'center' });
 
   const renderCopyButton = (offerSend = false) => (
     <>
@@ -935,7 +937,7 @@ export default function App() {
   }
 
   return (
-    <div style={{ padding: '20px 15px 380px 15px', backgroundColor: '#77815C', minHeight: '100vh', fontFamily: 'system-ui, sans-serif', position: 'relative' }}>
+    <div style={{ padding: '20px 15px 148px 15px', backgroundColor: '#77815C', minHeight: '100vh', fontFamily: 'system-ui, sans-serif', position: 'relative' }}>
       
       {photoPreview && <PhotoLightbox src={photoPreview.src} title={photoPreview.title} onClose={() => setPhotoPreview(null)} />}
 
@@ -1248,7 +1250,7 @@ export default function App() {
 
         <h2 style={{ fontSize: '20px', fontWeight: '900', color: '#fff', marginBottom: '15px' }}>揀商品（撳「加入」落單，撳圖睇大圖）</h2>
 
-        <div style={{ marginBottom: '26px' }}>
+        <div id="shop-catalog" style={{ marginBottom: '26px' }}>
           <CatalogTitle>膠紙座</CatalogTitle>
           <div style={{ fontSize: '12px', color: '#fff', fontWeight: 'bold', marginBottom: '10px' }}>⚙️ 膠紙座旋轉中軸已統一用白色 PETG</div>
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: '10px', marginBottom: '10px' }}>
@@ -1520,7 +1522,7 @@ export default function App() {
       </div>
 
       <div style={{ width: '100%', maxWidth: '480px', margin: '0 auto', display: 'flex', flexDirection: 'column', gap: '25px' }}>
-        <div className="ship-form" style={formCardStyle}>
+        <div id="shop-form" className="ship-form" style={formCardStyle}>
           <Section
             title="🚚 配送及個人資訊"
             action={
@@ -1590,7 +1592,7 @@ export default function App() {
       </div>
 
       <div style={{ marginTop: '40px', display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
-        <div style={orderDraftStyle}>
+        <div id="shop-slip" style={orderDraftStyle}>
           <div style={orderHeaderStyle}>
             <h2 style={{ margin: 0, fontSize: '22px', fontWeight: '900', color: '#3F4A2E' }}>NurseForgeHK 執貨單</h2>
             
@@ -1666,7 +1668,7 @@ export default function App() {
           </div>
         )}
 
-        <div style={agreementBoxStyle}>
+        <div id="shop-agree" style={agreementBoxStyle}>
           <label style={{ display: 'flex', gap: '12px', cursor: 'pointer', alignItems: 'flex-start' }}>
             <input type="checkbox" checked={agreed} onChange={() => setAgreed(!agreed)} style={{ width: '24px', height: '24px', marginTop: '2px' }} />
             <div style={{ fontSize: '13px', color: '#664d03', fontWeight: 'bold', lineHeight: '1.6' }}>
@@ -1866,60 +1868,65 @@ export default function App() {
         </div>
       )}
 
-      <footer style={footerStyle}>
+      <p style={{ margin: '18px 0 0', textAlign: 'center', fontSize: '12px', color: '#fff', fontWeight: 800 }}>
+        呢個網站係我自己寫㗎:D
+      </p>
+
+      <footer className="shop-footer" style={footerStyle}>
         <div style={{ width: '100%', maxWidth: '480px' }}>
-          
-          <div style={bottomTotalCardStyle}>
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '8px' }}>
-               <div style={{ display: 'flex', alignItems: 'baseline', gap: '4px', flexWrap: 'wrap' }}>
-                 <span style={{ fontSize: '13px', fontWeight: 900, color: '#111' }}>總額：</span>
-                 <span style={{ fontSize: '22px', fontWeight: 900, color: '#3F4A2E' }}>
-                   HKD ${total}
-                 </span>
-                 {isPromoApplied && <span style={{ fontSize: '12px', color: '#2E7D32', fontWeight: 900 }}>(已打9折)</span>}
-               </div>
-               <button type="button" className="footer-press" onClick={clearAll} style={{ ...clearBtnStyle, flexShrink: 0 }}>🗑️ 清空</button>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '8px' }}>
+            <div style={{ display: 'flex', alignItems: 'baseline', gap: '6px', minWidth: 0 }}>
+              <span style={{ fontSize: '20px', fontWeight: 900, color: '#3F4A2E' }}>HKD ${total}</span>
+              {isPromoApplied && <span style={{ fontSize: '12px', color: '#2E7D32', fontWeight: 900 }}>9折</span>}
             </div>
-            
-            <div style={{ borderTop: '1px dashed #C5CBB8', marginTop: '8px', paddingTop: '8px', textAlign: 'center', lineHeight: 1.4 }}>
-              {!isFreeSF ? (
-                <span style={{ fontSize: '13px', fontWeight: 800, color: '#3F4A2E' }}>
-                  💡 再買多 <b style={{ fontSize: '13px', color: '#991B1B' }}>${FREE_SF_MIN - goodsTotal}</b> 享順豐站/智能櫃免運費！
-                </span>
-              ) : (
-                <span style={{ fontSize: '13px', fontWeight: 800, color: '#2E7D32' }}>
-                  🎉 已滿 ${FREE_SF_MIN}！已享順豐站/智能櫃免運費！
-                </span>
-              )}
-            </div>
+            <button type="button" className="footer-press" onClick={clearAll} style={{ ...clearBtnStyle, minHeight: '44px', padding: '8px 12px', flexShrink: 0 }}>清空</button>
           </div>
-          
-          {renderCopyButton()}
-          <p style={{ margin: '8px 0 0', fontSize: '13px', lineHeight: 1.45, fontWeight: 800, color: '#991B1B', textAlign: 'center' }}>
-            PayMe 付款訊息請寫低你嘅 IG 帳號名。付咗錢如果冇傳訂單，我唔知筆錢係邊個。
-          </p>
-          <div style={{ marginTop: '8px' }}>
-            {paymeLockedReason === '' ? (
+          <div style={{ marginTop: '2px', fontSize: '12px', fontWeight: 800, color: isFreeSF ? '#2E7D32' : '#3F4A2E', lineHeight: 1.3 }}>
+            {isFreeSF ? '已免運' : `再 $${FREE_SF_MIN - goodsTotal} 免運`}
+          </div>
+          <div style={{ display: 'flex', gap: '8px', marginTop: '8px' }}>
+            {nextStep !== 'pick' && (
+              <button
+                type="button"
+                className="footer-press"
+                onClick={() => {
+                  if (nextStep === 'form') goStep('shop-catalog');
+                  else if (nextStep === 'agree') goStep('shop-form');
+                  else if (nextStep === 'copy') goStep('shop-agree');
+                  else goStep('shop-slip');
+                }}
+                style={{ minHeight: '44px', padding: '8px 12px', backgroundColor: '#fff', color: '#111', border: '2px solid #111', borderRadius: '12px', fontWeight: 900, fontSize: '13px', cursor: 'pointer', flexShrink: 0 }}
+              >
+                上一步
+              </button>
+            )}
+            {nextStep === 'pay' ? (
               <button
                 type="button"
                 className="payme-active-btn footer-press"
-                style={{ ...paymeBtnStyle, border: 'none', cursor: 'pointer' }}
+                style={{ ...paymeBtnStyle, border: 'none', cursor: 'pointer', flex: 1 }}
                 onClick={() => {
                   copyOrder();
                   window.open('https://payme.hsbc/nfhk', '_blank', 'noopener,noreferrer');
                 }}
               >
-                🌟 立即 PayMe 付款
+                PayMe
               </button>
             ) : (
-              <div role="status" style={paymeBtnDisabledStyle}>
-                {paymeLockedReason}
-              </div>
+              <button
+                type="button"
+                className="footer-press"
+                onClick={() => {
+                  if (nextStep === 'pick') goStep('shop-catalog');
+                  else if (nextStep === 'form') goStep('shop-form');
+                  else if (nextStep === 'agree') goStep('shop-agree');
+                  else copyOrder();
+                }}
+                style={{ display: 'block', flex: 1, minHeight: '44px', padding: '10px 12px', backgroundColor: '#111', color: '#fff', border: 'none', borderRadius: '12px', fontWeight: 900, fontSize: '15px', cursor: 'pointer' }}
+              >
+                {nextStep === 'pick' ? '1 揀商品' : nextStep === 'form' ? '2 填資料' : nextStep === 'agree' ? '3 剔聲明' : '4 複製訂單'}
+              </button>
             )}
-          </div>
-          
-          <div style={{ marginTop: '8px', textAlign: 'center', fontSize: '12px', color: '#3F4A2E', fontWeight: 800 }}>
-            呢個網站係我自己寫㗎:D
           </div>
         </div>
       </footer>
@@ -2069,8 +2076,7 @@ const btnStyle: any = {
   color: '#444'
 };
 
-const footerStyle: any = { position: 'fixed', bottom: '0', left: '0', width: '100%', backgroundColor: '#fff', padding: '12px 12px 16px', borderTop: '3px solid #111', display: 'flex', justifyContent: 'center', zIndex: 1000, boxShadow: '0 -8px 24px rgba(17,17,17,0.12)' };
-const bottomTotalCardStyle: any = { backgroundColor: '#F7F6F1', padding: '12px', borderRadius: '12px', border: '2px solid #3F4A2E', marginBottom: '8px' };
+const footerStyle: any = { position: 'fixed', bottom: '0', left: '0', width: '100%', backgroundColor: '#fff', padding: '8px 12px 10px', borderTop: '3px solid #111', display: 'flex', justifyContent: 'center', zIndex: 1000, boxShadow: '0 -8px 24px rgba(17,17,17,0.12)' };
 const clearBtnStyle: any = { minHeight: '44px', padding: '8px 12px', color: '#991B1B', border: '2px solid #DC2626', borderRadius: '12px', fontSize: '13px', fontWeight: 900, cursor: 'pointer', backgroundColor: '#fff' };
 const paymeBtnStyle: any = { display: 'block', width: '100%', minHeight: '44px', padding: '12px', backgroundColor: '#FF002B', color: '#fff', textDecoration: 'none', borderRadius: '30px', textAlign: 'center', fontWeight: '900', fontSize: '15px', boxShadow: '0 3px 10px rgba(255, 0, 43, 0.25)' };
 const paymeBtnDisabledStyle: any = { display: 'flex', alignItems: 'center', justifyContent: 'center', width: '100%', minHeight: '44px', padding: '12px', backgroundColor: '#e0e0e0', color: '#333', borderRadius: '30px', textAlign: 'center', fontWeight: '900', fontSize: '13px', lineHeight: 1.4 };
