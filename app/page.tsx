@@ -338,6 +338,7 @@ export default function App() {
   const [orderId, setOrderId] = useState(''); 
   const [today, setToday] = useState('');
   const copiedOrderRef = useRef('');
+  const pendingAddJump = useRef('');
   const [randomQuote, setRandomQuote] = useState('');
   const [promoCode, setPromoCode] = useState('');
   const [showFireworks, setShowFireworks] = useState(false);
@@ -511,6 +512,16 @@ export default function App() {
     el.scrollIntoView({ behavior: 'smooth', block: 'center' });
   }, [copyFallback]);
 
+  useEffect(() => {
+    if (!showColorPreview || !pendingAddJump.current) return;
+    const id = pendingAddJump.current;
+    pendingAddJump.current = '';
+    const timer = window.setTimeout(() => {
+      document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }, 60);
+    return () => window.clearTimeout(timer);
+  }, [showColorPreview]);
+
   const hasClicker = items.clickerLuckyPink > 0 || items.clickerLuckyBlue > 0 || items.clickerShutUp > 0 || items.clickerCallbellNormal > 0 || items.clickerCallbellFinger > 0 || items.clickerCallcarNormal > 0 || items.clickerCallcarFinger > 0;
   const spareQty = items.rotate + items.hexa + items.cir;
   const otherQty = Object.entries(items).reduce((sum, [key, qty]) => (
@@ -665,31 +676,31 @@ export default function App() {
   ];
 
   const activeProducts: any[] = [
-    { name: '「emo人員」鎖匙扣 (RN)', code: 'EMORN', qty: items.keyringEmoRn, price: 38 },
-    { name: '「emo人員」鎖匙扣 (APN)', code: 'EMOAPN', qty: items.keyringEmoApn, price: 38 },
-    { name: '白色膠紙座', code: '白色', qty: items.tapeWhite, price: 58 },
-    { name: '灰色膠紙座', code: '灰色', qty: items.tapeGrey, price: 58 },
-    ...customColors.map(c => ({ name: c.n + '膠紙座', code: c.n.replace(/^[^\u4e00-\u9fff]+/, '').split(' (')[0], qty: (items as any)[`tape${c.k}`], price: 78 })),
-    { name: '隨座加購防塵蓋', code: 'C', qty: items.coverAddon, price: 10 },
-    { name: '旋轉中軸', code: 'rotate', qty: items.rotate, price: 10 },
-    { name: '六角形', code: 'hexa', qty: items.hexa, price: 5 },
-    { name: '圓形防塵蓋', code: 'cir', qty: items.cir, price: 10 },
-    { name: 'Chiikawa防塵蓋', code: 'Chi', qty: items.coverChiikawa, price: 30 },
-    { name: 'Usagi防塵蓋', code: 'US', qty: items.coverUsagi, price: 30 },
-    { name: 'Hachiware防塵蓋', code: 'HA', qty: items.coverHachiware, price: 30 },
-    { name: 'Miffy防塵蓋 (有耳朵版本)', code: 'Me', qty: items.coverMiffyEar, price: 30 },
-    { name: '近鏡Miffy防塵蓋', code: 'Mc', qty: items.coverMiffy, price: 30 },
-    { name: '叫人鐘 (正常版本)', code: 'CB正常', qty: items.clickerCallbellNormal, price: 78 },
-    { name: '叫人鐘 (舉中指版本)', code: 'CB中指', qty: items.clickerCallbellFinger, price: 78 },
-    { name: '叫人鐘收聲先 (正常版本)', code: 'CBCM正常', qty: items.clickerCallcarNormal, price: 145 },
-    { name: '叫人鐘收聲先 (舉中指版本)', code: 'CBCM中指', qty: items.clickerCallcarFinger, price: 145 },
-    { name: '粉紅白吉床', code: 'PW', qty: items.clickerLuckyPink, price: 78 },
-    { name: '藍白吉床', code: 'BW', qty: items.clickerLuckyBlue, price: 78 },
-    { name: '收聲先', code: 'CM', qty: items.clickerShutUp, price: 78 },
-    { name: '不想上班鎖匙扣', code: 'SL', qty: items.keyringNoWork, price: 28 },
-    { name: '如意吉場鎖匙扣', code: 'KC', qty: items.keyringLucky, price: 28 },
-    { name: '大碼尿壺鎖匙扣', code: 'Urine', qty: items.keyringSuperBig, price: 78 },
-    { name: `「夠鐘返工資訊站」電子屏幕（${shift.tier}）`, code: shift.code, qty: items.shiftStation, price: shift.price },
+    { name: '「emo人員」鎖匙扣 (RN)', code: 'EMORN', qty: items.keyringEmoRn, price: 38, anchor: 'add-emo' },
+    { name: '「emo人員」鎖匙扣 (APN)', code: 'EMOAPN', qty: items.keyringEmoApn, price: 38, anchor: 'add-emo' },
+    { name: '白色膠紙座', code: '白色', qty: items.tapeWhite, price: 58, anchor: 'add-tapeWhite' },
+    { name: '灰色膠紙座', code: '灰色', qty: items.tapeGrey, price: 58, anchor: 'add-tapeGrey' },
+    ...customColors.map(c => ({ name: c.n + '膠紙座', code: c.n.replace(/^[^\u4e00-\u9fff]+/, '').split(' (')[0], qty: (items as any)[`tape${c.k}`], price: 78, anchor: `add-tape${c.k}`, expandColors: true })),
+    { name: '隨座加購防塵蓋', code: 'C', qty: items.coverAddon, price: 10, anchor: 'add-coverAddon' },
+    { name: '旋轉中軸', code: 'rotate', qty: items.rotate, price: 10, anchor: 'add-rotate' },
+    { name: '六角形', code: 'hexa', qty: items.hexa, price: 5, anchor: 'add-hexa' },
+    { name: '圓形防塵蓋', code: 'cir', qty: items.cir, price: 10, anchor: 'add-cir' },
+    { name: 'Chiikawa防塵蓋', code: 'Chi', qty: items.coverChiikawa, price: 30, anchor: 'add-coverChiikawa' },
+    { name: 'Usagi防塵蓋', code: 'US', qty: items.coverUsagi, price: 30, anchor: 'add-coverUsagi' },
+    { name: 'Hachiware防塵蓋', code: 'HA', qty: items.coverHachiware, price: 30, anchor: 'add-coverHachiware' },
+    { name: 'Miffy防塵蓋 (有耳朵版本)', code: 'Me', qty: items.coverMiffyEar, price: 30, anchor: 'add-coverMiffyEar' },
+    { name: '近鏡Miffy防塵蓋', code: 'Mc', qty: items.coverMiffy, price: 30, anchor: 'add-coverMiffy' },
+    { name: '叫人鐘 (正常版本)', code: 'CB正常', qty: items.clickerCallbellNormal, price: 78, anchor: 'add-callbell' },
+    { name: '叫人鐘 (舉中指版本)', code: 'CB中指', qty: items.clickerCallbellFinger, price: 78, anchor: 'add-callbell' },
+    { name: '叫人鐘收聲先 (正常版本)', code: 'CBCM正常', qty: items.clickerCallcarNormal, price: 145, anchor: 'add-callcar' },
+    { name: '叫人鐘收聲先 (舉中指版本)', code: 'CBCM中指', qty: items.clickerCallcarFinger, price: 145, anchor: 'add-callcar' },
+    { name: '粉紅白吉床', code: 'PW', qty: items.clickerLuckyPink, price: 78, anchor: 'add-pbed' },
+    { name: '藍白吉床', code: 'BW', qty: items.clickerLuckyBlue, price: 78, anchor: 'add-bbed' },
+    { name: '收聲先', code: 'CM', qty: items.clickerShutUp, price: 78, anchor: 'add-cm' },
+    { name: '不想上班鎖匙扣', code: 'SL', qty: items.keyringNoWork, price: 28, anchor: 'add-sick' },
+    { name: '如意吉場鎖匙扣', code: 'KC', qty: items.keyringLucky, price: 28, anchor: 'add-kc' },
+    { name: '大碼尿壺鎖匙扣', code: 'Urine', qty: items.keyringSuperBig, price: 78, anchor: 'add-superbig' },
+    { name: `「夠鐘返工資訊站」電子屏幕（${shift.tier}）`, code: shift.code, qty: items.shiftStation, price: shift.price, anchor: 'add-shift' },
     { name: '本地平郵郵費', code: '', qty: sparePost > 0 ? 1 : 0, price: SPARE_POST }
   ].filter(p => p && p.qty > 0);
 
@@ -891,6 +902,15 @@ export default function App() {
     ? 'copy'
     : 'pay';
   const goStep = (id: string) => document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  const jumpToAdd = (anchor?: string, expandColors?: boolean) => {
+    if (!anchor) return;
+    if (expandColors && !showColorPreview) {
+      pendingAddJump.current = anchor;
+      setShowColorPreview(true);
+      return;
+    }
+    goStep(anchor);
+  };
 
   const renderCopyButton = (offerSend = false) => (
     <>
@@ -953,7 +973,7 @@ export default function App() {
   }
 
   return (
-    <div style={{ padding: '20px 15px 148px 15px', backgroundColor: '#77815C', minHeight: '100vh', fontFamily: 'system-ui, sans-serif', position: 'relative' }}>
+    <div style={{ padding: '20px 15px 176px 15px', backgroundColor: '#77815C', minHeight: '100vh', fontFamily: 'system-ui, sans-serif', position: 'relative' }}>
       
       {photoPreview && <PhotoLightbox src={photoPreview.src} title={photoPreview.title} onClose={() => setPhotoPreview(null)} />}
 
@@ -1170,7 +1190,7 @@ export default function App() {
                 店主公告
               </h3>
               <div style={{ fontSize: '12.5px', color: '#664d03', fontWeight: 'bold', lineHeight: '1.5', display: 'flex', flexDirection: 'column', gap: '6px' }}>
-                <div>1. 🆕 <b>最新產品 大碼尿壺鎖匙扣 $78，快啲買俾「Super Big」嘅朋友。</b></div>
+                <div>1. 🆕 <b>最新產品「大碼尿壺鎖匙扣」$78 一個，快啲買俾「Super Big」嘅朋友啦！</b></div>
                 <div>2. 📺 <b>「夠鐘返工資訊站」電子屏幕現已開賣。非醫護 $330，醫護九折 $297。</b></div>
                 <div>3. ✨ <b>全店滿 ${FREE_SF_MIN} 即包順豐站/智能櫃運費！</b></div>
                 <div style={{ paddingTop: '5px', borderTop: '1px dashed #E6C200' }}>
@@ -1185,7 +1205,7 @@ export default function App() {
           </div>
         </div>
 
-        <div className="shift-card" style={{ backgroundColor: '#fff', border: '3px solid #111', borderRadius: '18px', overflow: 'hidden', marginBottom: '12px', boxShadow: '0 8px 24px rgba(0,0,0,0.18)', color: '#111' }}>
+        <div id="add-shift" className="shift-card" style={{ backgroundColor: '#fff', border: '3px solid #111', borderRadius: '18px', overflow: 'hidden', marginBottom: '12px', boxShadow: '0 8px 24px rgba(0,0,0,0.18)', color: '#111' }}>
           <button
             type="button"
             className="shift-photo"
@@ -1270,8 +1290,8 @@ export default function App() {
           <CatalogTitle>膠紙座</CatalogTitle>
           <div style={{ fontSize: '12px', color: '#fff', fontWeight: 'bold', marginBottom: '10px' }}>⚙️ 膠紙座旋轉中軸已統一用白色 PETG</div>
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: '10px', marginBottom: '10px' }}>
-            <ShowcaseCardMini img="/whitetape.jpg" title="白色膠紙座" price="$58" actions={[{ key: 'tapeWhite' }]} countOf={(key: string) => (items as any)[key]} onAdd={(key: string) => update(key, 1)} onSub={(key: string) => update(key, -1)} />
-            <ShowcaseCardMini img="/greytape.jpg" title="灰色膠紙座" price="$58" actions={[{ key: 'tapeGrey' }]} countOf={(key: string) => (items as any)[key]} onAdd={(key: string) => update(key, 1)} onSub={(key: string) => update(key, -1)} />
+            <ShowcaseCardMini id="add-tapeWhite" img="/whitetape.jpg" title="白色膠紙座" price="$58" actions={[{ key: 'tapeWhite' }]} countOf={(key: string) => (items as any)[key]} onAdd={(key: string) => update(key, 1)} onSub={(key: string) => update(key, -1)} />
+            <ShowcaseCardMini id="add-tapeGrey" img="/greytape.jpg" title="灰色膠紙座" price="$58" actions={[{ key: 'tapeGrey' }]} countOf={(key: string) => (items as any)[key]} onAdd={(key: string) => update(key, 1)} onSub={(key: string) => update(key, -1)} />
           </div>
           <div style={{ backgroundColor: '#fff', borderRadius: '12px', padding: '8px 12px', marginBottom: '12px', textAlign: 'center', fontSize: '13px', fontWeight: '900', color: '#111', lineHeight: 1.5 }}>
             白色、灰色膠紙座 <span style={{ color: '#77815C' }}>$58</span>　·　其餘顏色 <span style={{ color: '#B91C1C' }}>$78</span>
@@ -1337,7 +1357,7 @@ export default function App() {
                     { img: 'usagiyellow', name: '沙漠黃 (Usagi黃)', key: 'tapeDesertYellow' },
                     { img: 'applegreen', name: '青蘋果綠', key: 'tapeAppleGreen' }
                   ].map((color) => (
-                    <ColorShowcaseMini key={color.key} img={`/${color.img}.jpg`} title={color.name} sub="白底" price="$78" count={(items as any)[color.key]} onAdd={() => update(color.key, 1)} onSub={() => update(color.key, -1)} />
+                    <ColorShowcaseMini key={color.key} id={`add-${color.key}`} img={`/${color.img}.jpg`} title={color.name} sub="白底" price="$78" count={(items as any)[color.key]} onAdd={() => update(color.key, 1)} onSub={() => update(color.key, -1)} />
                   ))}
                 </div>
               </div>
@@ -1353,7 +1373,7 @@ export default function App() {
                     { img: 'warmyellow', name: '暖黃', key: 'tapeYellow', price: '$78' }, { img: 'orange', name: '橙色', key: 'tapeOrange', price: '$78' },
                     { img: 'purple', name: '紫色', key: 'tapePurple', price: '$78' }, { img: 'green', name: '綠色', key: 'tapeGreen', price: '$78' }
                   ].map((color) => (
-                    <ColorShowcaseMini key={color.key} img={`/${color.img}.jpg`} title={color.name} price={color.price} count={(items as any)[color.key]} onAdd={() => update(color.key, 1)} onSub={() => update(color.key, -1)} />
+                    <ColorShowcaseMini key={color.key} id={color.key === 'tapeWhite' || color.key === 'tapeGrey' ? undefined : `add-${color.key}`} img={`/${color.img}.jpg`} title={color.name} price={color.price} count={(items as any)[color.key]} onAdd={() => update(color.key, 1)} onSub={() => update(color.key, -1)} />
                   ))}
                 </div>
               </div>
@@ -1363,7 +1383,7 @@ export default function App() {
                   🏛️ PLA 獨立材料
                 </div>
                 <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: '6px' }}>
-                  <ColorShowcaseMini img="/marble.jpg" title="大理石" sub="獨立材料" price="$78" count={items.tapeMarble} onAdd={() => update('tapeMarble', 1)} onSub={() => update('tapeMarble', -1)} />
+                  <ColorShowcaseMini id="add-tapeMarble" img="/marble.jpg" title="大理石" sub="獨立材料" price="$78" count={items.tapeMarble} onAdd={() => update('tapeMarble', 1)} onSub={() => update('tapeMarble', -1)} />
                 </div>
               </div>
             </div>
@@ -1373,7 +1393,7 @@ export default function App() {
 
         <div style={{ marginBottom: '26px' }}>
           <CatalogTitle>標準防塵蓋</CatalogTitle>
-          <div style={{ backgroundColor: '#fff', borderRadius: '16px', padding: '12px 14px', marginBottom: '12px', color: '#000' }}>
+          <div id="add-coverAddon" style={{ backgroundColor: '#fff', borderRadius: '16px', padding: '12px 14px', marginBottom: '12px', color: '#000' }}>
             <Row name="隨座加購防塵蓋 $10" count={items.coverAddon} onAdd={() => update('coverAddon', 1)} onSub={() => update('coverAddon', -1)} />
             <p style={{ margin: '0 0 8px 0', fontSize: '12px', fontWeight: '700', color: '#444', lineHeight: 1.5 }}>
               膠紙座本身唔包防塵蓋。加購 $10 先有蓋，顏色預設跟座身。
@@ -1394,9 +1414,9 @@ export default function App() {
         <div style={{ marginBottom: '26px' }}>
           <CatalogTitle>補買配件</CatalogTitle>
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '10px', marginBottom: '10px' }}>
-            <ShowcaseCardMini img="/rotate.jpg" title="旋轉中軸" price="$10" actions={[{ key: 'rotate' }]} countOf={(key: string) => (items as any)[key]} onAdd={(key: string) => update(key, 1)} onSub={(key: string) => update(key, -1)} />
-            <ShowcaseCardMini img="/hexa.jpg" title="六角形" price="$5" actions={[{ key: 'hexa' }]} countOf={(key: string) => (items as any)[key]} onAdd={(key: string) => update(key, 1)} onSub={(key: string) => update(key, -1)} />
-            <ShowcaseCardMini img="/cir.jpg" title="圓形防塵蓋" price="$10" actions={[{ key: 'cir' }]} countOf={(key: string) => (items as any)[key]} onAdd={(key: string) => update(key, 1)} onSub={(key: string) => update(key, -1)} />
+            <ShowcaseCardMini id="add-rotate" img="/rotate.jpg" title="旋轉中軸" price="$10" actions={[{ key: 'rotate' }]} countOf={(key: string) => (items as any)[key]} onAdd={(key: string) => update(key, 1)} onSub={(key: string) => update(key, -1)} />
+            <ShowcaseCardMini id="add-hexa" img="/hexa.jpg" title="六角形" price="$5" actions={[{ key: 'hexa' }]} countOf={(key: string) => (items as any)[key]} onAdd={(key: string) => update(key, 1)} onSub={(key: string) => update(key, -1)} />
+            <ShowcaseCardMini id="add-cir" img="/cir.jpg" title="圓形防塵蓋" price="$10" actions={[{ key: 'cir' }]} countOf={(key: string) => (items as any)[key]} onAdd={(key: string) => update(key, 1)} onSub={(key: string) => update(key, -1)} />
           </div>
           <p style={{ margin: 0, fontSize: '13px', fontWeight: 700, color: '#111', lineHeight: 1.5, backgroundColor: '#fff', border: '2px solid #111', borderRadius: '12px', padding: '10px 12px' }}>
             旋轉中軸只有白色。圓形防塵蓋同六角形要咩顏色，請喺備註寫返。補買配件用本地平郵寄出，無論買幾多件，郵費都係 $5。都可以改順豐到付。
@@ -1406,13 +1426,13 @@ export default function App() {
         <div style={{ marginBottom: '26px' }}>
           <CatalogTitle>特別版防塵蓋</CatalogTitle>
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '10px', marginBottom: '10px' }}>
-            <ShowcaseCardMini img="/chi.jpg" title="Chiikawa防塵蓋" price="$30" actions={[{ key: 'coverChiikawa' }]} countOf={(key: string) => (items as any)[key]} onAdd={(key: string) => update(key, 1)} onSub={(key: string) => update(key, -1)} />
-            <ShowcaseCardMini img="/us.jpg" title="Usagi防塵蓋" price="$30" actions={[{ key: 'coverUsagi' }]} countOf={(key: string) => (items as any)[key]} onAdd={(key: string) => update(key, 1)} onSub={(key: string) => update(key, -1)} />
-            <ShowcaseCardMini img="/ha.jpg" title="Hachiware防塵蓋" price="$30" actions={[{ key: 'coverHachiware' }]} countOf={(key: string) => (items as any)[key]} onAdd={(key: string) => update(key, 1)} onSub={(key: string) => update(key, -1)} />
+            <ShowcaseCardMini id="add-coverChiikawa" img="/chi.jpg" title="Chiikawa防塵蓋" price="$30" actions={[{ key: 'coverChiikawa' }]} countOf={(key: string) => (items as any)[key]} onAdd={(key: string) => update(key, 1)} onSub={(key: string) => update(key, -1)} />
+            <ShowcaseCardMini id="add-coverUsagi" img="/us.jpg" title="Usagi防塵蓋" price="$30" actions={[{ key: 'coverUsagi' }]} countOf={(key: string) => (items as any)[key]} onAdd={(key: string) => update(key, 1)} onSub={(key: string) => update(key, -1)} />
+            <ShowcaseCardMini id="add-coverHachiware" img="/ha.jpg" title="Hachiware防塵蓋" price="$30" actions={[{ key: 'coverHachiware' }]} countOf={(key: string) => (items as any)[key]} onAdd={(key: string) => update(key, 1)} onSub={(key: string) => update(key, -1)} />
           </div>
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: '10px' }}>
-            <ShowcaseCardMini img="/miffyear.jpg" title="Miffy防塵蓋 (有耳朵版本)" price="$30" actions={[{ key: 'coverMiffyEar' }]} countOf={(key: string) => (items as any)[key]} onAdd={(key: string) => update(key, 1)} onSub={(key: string) => update(key, -1)} />
-            <ShowcaseCardMini img="/miffy.jpg" title="近鏡Miffy防塵蓋" price="$30" actions={[{ key: 'coverMiffy' }]} countOf={(key: string) => (items as any)[key]} onAdd={(key: string) => update(key, 1)} onSub={(key: string) => update(key, -1)} />
+            <ShowcaseCardMini id="add-coverMiffyEar" img="/miffyear.jpg" title="Miffy防塵蓋 (有耳朵版本)" price="$30" actions={[{ key: 'coverMiffyEar' }]} countOf={(key: string) => (items as any)[key]} onAdd={(key: string) => update(key, 1)} onSub={(key: string) => update(key, -1)} />
+            <ShowcaseCardMini id="add-coverMiffy" img="/miffy.jpg" title="近鏡Miffy防塵蓋" price="$30" actions={[{ key: 'coverMiffy' }]} countOf={(key: string) => (items as any)[key]} onAdd={(key: string) => update(key, 1)} onSub={(key: string) => update(key, -1)} />
           </div>
         </div>
 
@@ -1424,7 +1444,7 @@ export default function App() {
             { img: 'bbed', title: '藍白吉床', price: '$78', actions: [{ key: 'clickerLuckyBlue' }] },
             { img: 'cm', title: '收聲先', price: '$78', actions: [{ key: 'clickerShutUp' }] }
           ].map((item) => (
-            <ShowcaseCardMini key={item.img} img={`/${item.img}.jpg`} title={item.title} price={item.price} actions={item.actions} countOf={(key: string) => (items as any)[key]} onAdd={(key: string) => update(key, 1)} onSub={(key: string) => update(key, -1)} />
+            <ShowcaseCardMini key={item.img} id={`add-${item.img}`} img={`/${item.img}.jpg`} title={item.title} price={item.price} actions={item.actions} countOf={(key: string) => (items as any)[key]} onAdd={(key: string) => update(key, 1)} onSub={(key: string) => update(key, -1)} />
           ))}
         </div>
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: '10px', marginBottom: '10px' }}>
@@ -1432,7 +1452,7 @@ export default function App() {
             { img: 'callbell', title: '叫人鐘', price: '$78', actions: [{ key: 'clickerCallbellNormal', label: '正常' }, { key: 'clickerCallbellFinger', label: '中指' }] },
             { img: 'callcar', title: '叫人鐘收聲先', price: '$145', actions: [{ key: 'clickerCallcarNormal', label: '正常' }, { key: 'clickerCallcarFinger', label: '中指' }] }
           ].map((item) => (
-            <ShowcaseCardMini key={item.img} img={`/${item.img}.jpg`} title={item.title} price={item.price} actions={item.actions} countOf={(key: string) => (items as any)[key]} onAdd={(key: string) => update(key, 1)} onSub={(key: string) => update(key, -1)} />
+            <ShowcaseCardMini key={item.img} id={`add-${item.img}`} img={`/${item.img}.jpg`} title={item.title} price={item.price} actions={item.actions} countOf={(key: string) => (items as any)[key]} onAdd={(key: string) => update(key, 1)} onSub={(key: string) => update(key, -1)} />
           ))}
         </div>
         </div>
@@ -1440,7 +1460,7 @@ export default function App() {
         <div style={{ marginBottom: '26px' }}>
           <CatalogTitle>鎖匙扣系列</CatalogTitle>
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: '10px' }}>
-            <div style={{ gridColumn: '1 / -1', borderRadius: '12px', boxShadow: '0 3px 0 #111' }}>
+            <div id="add-superbig" style={{ gridColumn: '1 / -1', borderRadius: '12px', boxShadow: '0 3px 0 #111' }}>
             <div style={{ backgroundColor: '#fff', borderRadius: '12px', overflow: 'hidden', border: '2px solid #111', color: '#000' }}>
               <SwipePhotos photos={['/superbig-1.jpg', '/superbig-2.jpg', '/superbig-3.jpg']} title="大碼尿壺鎖匙扣" />
               <div style={{ padding: '8px 10px 12px', textAlign: 'center' }}>
@@ -1451,7 +1471,7 @@ export default function App() {
               </div>
             </div>
             </div>
-            <div style={{ gridColumn: '1 / -1', borderRadius: '12px', boxShadow: '0 3px 0 #111' }}>
+            <div id="add-emo" style={{ gridColumn: '1 / -1', borderRadius: '12px', boxShadow: '0 3px 0 #111' }}>
             <div style={{ backgroundColor: '#fff', borderRadius: '12px', overflow: 'hidden', border: '2px solid #111', color: '#000' }}>
               <button type="button" className="product-photo" aria-label="「emo人員」鎖匙扣 RN 同 APN，撳吓睇大圖" onClick={() => openPhotoPreview('/emo-versions.jpg', '「emo人員」鎖匙扣 RN / APN')}>
                 <img
@@ -1483,7 +1503,7 @@ export default function App() {
               { img: 'sick', title: '不想上班', price: '$28', actions: [{ key: 'keyringNoWork' }] },
               { img: 'kc', title: '如意吉場', price: '$28', actions: [{ key: 'keyringLucky' }] }
             ].map((item) => (
-              <ShowcaseCardMini key={item.img} img={`/${item.img}.jpg`} title={item.title} price={item.price} actions={item.actions} countOf={(key: string) => (items as any)[key]} onAdd={(key: string) => update(key, 1)} onSub={(key: string) => update(key, -1)} />
+              <ShowcaseCardMini key={item.img} id={`add-${item.img}`} img={`/${item.img}.jpg`} title={item.title} price={item.price} actions={item.actions} countOf={(key: string) => (items as any)[key]} onAdd={(key: string) => update(key, 1)} onSub={(key: string) => update(key, -1)} />
             ))}
           </div>
         </div>
@@ -1638,7 +1658,15 @@ export default function App() {
             {activeProducts.map((p, i) => (
               <div key={i} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: '8px', fontSize: '13px', marginBottom: '6px' }}>
                 <span style={{ flex: 1, minWidth: 0, lineHeight: 1.4 }}>
-                  {p.name} <b style={{ color: '#3F4A2E' }}>x{p.shipQty ?? p.qty}</b>
+                  {p.anchor ? (
+                    <button
+                      type="button"
+                      onClick={() => jumpToAdd(p.anchor, p.expandColors)}
+                      style={{ padding: 0, border: 'none', background: 'transparent', color: '#D63384', fontWeight: 900, fontSize: '13px', textAlign: 'left', cursor: 'pointer', textDecoration: 'underline', lineHeight: 1.4 }}
+                    >
+                      {p.name}
+                    </button>
+                  ) : p.name} <b style={{ color: '#3F4A2E' }}>x{p.shipQty ?? p.qty}</b>
                   {p.detail && <span style={{ display: 'block', fontSize: '11px', fontWeight: 'bold', color: '#3f4a2e' }}>{p.detail}</span>}
                 </span>
                 <span style={{ fontWeight: 'bold', flexShrink: 0 }}>${p.lineTotal ?? p.qty * p.price}</span>
@@ -1897,8 +1925,20 @@ export default function App() {
             </div>
             <button type="button" className="footer-press" onClick={clearAll} style={{ ...clearBtnStyle, minHeight: '44px', padding: '8px 12px', flexShrink: 0 }}>清空</button>
           </div>
-          <div style={{ marginTop: '2px', fontSize: '12px', fontWeight: 800, color: isFreeSF ? '#2E7D32' : '#3F4A2E', lineHeight: 1.3 }}>
-            {isFreeSF ? '已免運' : `再 $${FREE_SF_MIN - goodsTotal} 免運`}
+          <div style={{ marginTop: '6px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '8px' }}>
+            <div style={{ fontSize: '12px', fontWeight: 800, color: isFreeSF ? '#2E7D32' : '#3F4A2E', lineHeight: 1.3, minWidth: 0 }}>
+              {isFreeSF ? '已免運' : `再多 $${FREE_SF_MIN - goodsTotal} 就免運費啦！`}
+            </div>
+            {hasRealProducts && (
+              <button
+                type="button"
+                className="footer-press"
+                onClick={() => goStep('shop-slip')}
+                style={{ minHeight: '44px', padding: '8px 12px', backgroundColor: '#fff', color: '#111', border: '2px solid #111', borderRadius: '12px', fontWeight: 900, fontSize: '13px', cursor: 'pointer', flexShrink: 0 }}
+              >
+                執貨單
+              </button>
+            )}
           </div>
           <div style={{ display: 'flex', gap: '8px', marginTop: '8px' }}>
             {nextStep !== 'pick' && (
@@ -2213,9 +2253,9 @@ function SwipePhotos({ photos, title }: { photos: string[]; title: string }) {
   );
 }
 
-function ShowcaseCardMini({ img, title, price, actions, countOf, onAdd, onSub }: any) { 
+function ShowcaseCardMini({ id, img, title, price, actions, countOf, onAdd, onSub }: any) { 
   return ( 
-    <div style={{ borderRadius: '12px', boxShadow: '0 3px 0 #111' }}>
+    <div id={id} style={{ borderRadius: '12px', boxShadow: '0 3px 0 #111' }}>
     <div 
       className="product-card"
       style={{ 
@@ -2237,9 +2277,10 @@ function ShowcaseCardMini({ img, title, price, actions, countOf, onAdd, onSub }:
   ); 
 }
 
-function ColorShowcaseMini({ img, title, sub, price, count, onAdd, onSub }: any) {
+function ColorShowcaseMini({ id, img, title, sub, price, count, onAdd, onSub }: any) {
   return (
-    <div 
+    <div
+      id={id}
       style={{
         backgroundColor: '#fff', borderRadius: '8px', overflow: 'hidden', textAlign: 'center', border: '2px solid #111'
       }}
