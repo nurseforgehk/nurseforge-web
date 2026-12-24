@@ -8,6 +8,7 @@ let openPhotoPreview = (_src: string, _title: string) => {};
 const ORDER_DRAFT_KEY = 'nurseforge-order-draft';
 const SHIP_METHODS = ['post', 'sf_station', 'sf_locker', 'sf_store', 'sf_direct'];
 const FREE_SF_MIN = 350;
+const SPARE_POST = 5;
 
 type SfPoint = { kind: 'station' | 'locker' | 'store'; region: string; area: string; code: string; name: string; address: string };
 const SF_POINTS = sfPoints as SfPoint[];
@@ -281,6 +282,9 @@ const PRODUCT_CODES = [
   { group: '膠紙座', name: '青苹果绿膠紙座', code: '青苹果绿', price: 78 },
   { group: '防塵蓋', name: '隨座加購防塵蓋', code: 'C', price: 10 },
   { group: '防塵蓋', name: '補買防塵蓋', code: 'C補', price: 15 },
+  { group: '補買配件', name: '旋轉中軸', code: 'rotate', price: 10 },
+  { group: '補買配件', name: '六角形', code: 'hexa', price: 5 },
+  { group: '補買配件', name: '圓形防塵蓋', code: 'cir', price: 10 },
   { group: '防塵蓋', name: 'Chiikawa防塵蓋', code: 'Chi', price: 30 },
   { group: '防塵蓋', name: 'Usagi防塵蓋', code: 'US', price: 30 },
   { group: '防塵蓋', name: 'Hachiware防塵蓋', code: 'HA', price: 30 },
@@ -297,6 +301,7 @@ const PRODUCT_CODES = [
   { group: '鎖匙扣', name: '「emo人員」鎖匙扣 (APN)', code: 'EMOAPN', price: 38 },
   { group: '鎖匙扣', name: '不想上班鎖匙扣', code: 'SL', price: 28 },
   { group: '鎖匙扣', name: '如意吉場鎖匙扣', code: 'KC', price: 28 },
+  { group: '鎖匙扣', name: '大碼尿壺鎖匙扣', code: 'Urine', price: 78 },
   { group: '夠鐘返工資訊站', name: '「夠鐘返工資訊站」電子屏幕（原價）', code: 'esp', price: 330 },
   { group: '夠鐘返工資訊站', name: '「夠鐘返工資訊站」電子屏幕（醫護九折）', code: 'esp九', price: 297 },
   { group: '夠鐘返工資訊站', name: '「夠鐘返工資訊站」電子屏幕（醫護八折）', code: 'esp八', price: 264 },
@@ -355,8 +360,9 @@ export default function App() {
     tapeWhite: 0, tapeGrey: 0, tapeAppleGreen: 0, tapeMarble: 0,
     tapeBlack: 0, tapeRed: 0, tapeYellow: 0, tapeOrange: 0, tapePurple: 0, tapeGreen: 0,
     tapePink: 0, tapeDesertYellow: 0, tapeOceanBlue: 0, tapeIceBlue: 0, 
-    coverChiikawa: 0, coverUsagi: 0, coverHachiware: 0, coverMiffyEar: 0, coverMiffy: 0, coverAddon: 0, coverSingle: 0, 
-    keyringNoWork: 0, keyringLucky: 0,
+    coverChiikawa: 0, coverUsagi: 0, coverHachiware: 0, coverMiffyEar: 0, coverMiffy: 0, coverAddon: 0, coverSingle: 0,
+    rotate: 0, hexa: 0, cir: 0,
+    keyringNoWork: 0, keyringLucky: 0, keyringSuperBig: 0,
     clickerLuckyPink: 0, clickerLuckyBlue: 0, clickerShutUp: 0, 
     clickerCallbellNormal: 0, clickerCallbellFinger: 0, 
     clickerCallcarNormal: 0, clickerCallcarFinger: 0,
@@ -426,6 +432,11 @@ export default function App() {
             if (Number.isFinite(legacyEmo) && legacyEmo > 0 && next.keyringEmoRn === 0 && next.keyringEmoApn === 0) {
               next.keyringEmoRn = Math.floor(legacyEmo);
             }
+            const legacySingle = Number(saved.items.coverSingle);
+            if (Number.isFinite(legacySingle) && legacySingle > 0 && next.cir === 0) {
+              next.cir = Math.floor(legacySingle);
+            }
+            next.coverSingle = 0;
             return next;
           });
         }
@@ -486,12 +497,30 @@ export default function App() {
   }, [copyFallback]);
 
   const hasClicker = items.clickerLuckyPink > 0 || items.clickerLuckyBlue > 0 || items.clickerShutUp > 0 || items.clickerCallbellNormal > 0 || items.clickerCallbellFinger > 0 || items.clickerCallcarNormal > 0 || items.clickerCallcarFinger > 0;
+  const spareQty = items.rotate + items.hexa + items.cir;
+  const otherQty = Object.entries(items).reduce((sum, [key, qty]) => (
+    key === 'rotate' || key === 'hexa' || key === 'cir' || key === 'coverSingle' ? sum : sum + qty
+  ), 0);
+  const spareOnly = spareQty > 0 && otherQty === 0;
+  const sparePost = spareQty > 0 && shipping.method === 'post' && !hasClicker ? SPARE_POST : 0;
+  const spareOnlySeen = useRef(false);
 
   useEffect(() => {
     if (hasClicker && shipping.method === 'post') {
       setShipping(s => ({ ...s, method: 'sf_station' }));
     }
   }, [hasClicker]);
+
+  useEffect(() => {
+    if (!draftReady) return;
+    if (!spareOnlySeen.current) {
+      spareOnlySeen.current = true;
+      return;
+    }
+    if (spareOnly && !hasClicker) {
+      setShipping((prev) => (prev.method === 'post' ? prev : { ...prev, method: 'post' }));
+    }
+  }, [spareOnly, draftReady, hasClicker]);
 
   // 優惠碼驗證邏輯
   const isPromoApplied = promoCode.trim().toUpperCase() === "MEMENFHK";
@@ -595,17 +624,19 @@ export default function App() {
     { qty: items.tapeWhite, p: 58 }, { qty: items.tapeGrey, p: 58 },
     { qty: items.tapeAppleGreen + items.tapeMarble + items.tapeBlack + items.tapeRed + items.tapeYellow + items.tapeOrange + items.tapePurple + items.tapeGreen + items.tapePink + items.tapeDesertYellow + items.tapeOceanBlue + items.tapeIceBlue, p: 78 },
     { qty: items.coverChiikawa + items.coverUsagi + items.coverHachiware + items.coverMiffyEar + items.coverMiffy, p: 30 }, 
-    { qty: items.coverAddon, p: 10 }, { qty: items.coverSingle, p: 15 },
+    { qty: items.coverAddon, p: 10 },
+    { qty: items.rotate, p: 10 }, { qty: items.hexa, p: 5 }, { qty: items.cir, p: 10 },
     { qty: items.clickerCallbellNormal + items.clickerCallbellFinger, p: 78 }, 
     { qty: items.clickerCallcarNormal + items.clickerCallcarFinger, p: 145 },
     { qty: items.clickerLuckyPink, p: 78 }, { qty: items.clickerLuckyBlue, p: 78 },
     { qty: items.clickerShutUp, p: 78 },
-    { qty: items.keyringNoWork, p: 28 }, { qty: items.keyringLucky, p: 28 },
+    { qty: items.keyringNoWork, p: 28 }, { qty: items.keyringLucky, p: 28 }, { qty: items.keyringSuperBig, p: 78 },
     { qty: items.shiftStation, p: shift.price }
   ].reduce((acc, curr) => acc + (curr.qty * curr.p), 0);
 
-  const total = isPromoApplied ? Math.round(rawTotal * 0.9) : rawTotal;
-  const isFreeSF = total >= FREE_SF_MIN;
+  const goodsTotal = isPromoApplied ? Math.round(rawTotal * 0.9) : rawTotal;
+  const total = goodsTotal + sparePost;
+  const isFreeSF = goodsTotal >= FREE_SF_MIN;
 
   const customColors = [
     { k: 'Marble', n: '🏛️ 大理石' },
@@ -625,7 +656,9 @@ export default function App() {
     { name: '灰色膠紙座', code: '灰色', qty: items.tapeGrey, price: 58 },
     ...customColors.map(c => ({ name: c.n + '膠紙座', code: c.n.replace(/^[^\u4e00-\u9fff]+/, '').split(' (')[0], qty: (items as any)[`tape${c.k}`], price: 78 })),
     { name: '隨座加購防塵蓋', code: 'C', qty: items.coverAddon, price: 10 },
-    { name: '獨立防塵蓋', code: 'C補', qty: items.coverSingle, price: 15 },
+    { name: '旋轉中軸', code: 'rotate', qty: items.rotate, price: 10 },
+    { name: '六角形', code: 'hexa', qty: items.hexa, price: 5 },
+    { name: '圓形防塵蓋', code: 'cir', qty: items.cir, price: 10 },
     { name: 'Chiikawa防塵蓋', code: 'Chi', qty: items.coverChiikawa, price: 30 },
     { name: 'Usagi防塵蓋', code: 'US', qty: items.coverUsagi, price: 30 },
     { name: 'Hachiware防塵蓋', code: 'HA', qty: items.coverHachiware, price: 30 },
@@ -640,11 +673,13 @@ export default function App() {
     { name: '收聲先', code: 'CM', qty: items.clickerShutUp, price: 78 },
     { name: '不想上班鎖匙扣', code: 'SL', qty: items.keyringNoWork, price: 28 },
     { name: '如意吉場鎖匙扣', code: 'KC', qty: items.keyringLucky, price: 28 },
-    { name: `「夠鐘返工資訊站」電子屏幕（${shift.tier}）`, code: shift.code, qty: items.shiftStation, price: shift.price }
+    { name: '大碼尿壺鎖匙扣', code: 'Urine', qty: items.keyringSuperBig, price: 78 },
+    { name: `「夠鐘返工資訊站」電子屏幕（${shift.tier}）`, code: shift.code, qty: items.shiftStation, price: shift.price },
+    { name: '本地平郵郵費', code: '', qty: sparePost > 0 ? 1 : 0, price: SPARE_POST }
   ].filter(p => p && p.qty > 0);
 
   const methodMap: any = { 
-    post: "本地平郵 (包郵)", 
+    post: spareQty > 0 ? "本地平郵 (郵費 $5)" : "本地平郵 (包郵)",
     sf_station: isFreeSF ? "順豐站 (免運)" : "順豐站 (到付)", 
     sf_locker: isFreeSF ? "智能櫃 (免運)" : "智能櫃 (到付)",
     sf_store: "順豐合作點 (到付)",
@@ -1117,10 +1152,11 @@ export default function App() {
                 店主公告
               </h3>
               <div style={{ fontSize: '12.5px', color: '#664d03', fontWeight: 'bold', lineHeight: '1.5', display: 'flex', flexDirection: 'column', gap: '6px' }}>
-                <div>1. 📺 <b>「夠鐘返工資訊站」電子屏幕現已開賣。非醫護 $330，醫護九折 $297。</b></div>
-                <div>2. ✨ <b>全店滿 ${FREE_SF_MIN} 即包順豐站/智能櫃運費！</b></div>
+                <div>1. 🆕 <b>最新產品 大碼尿壺鎖匙扣 $78，快啲買俾「Super Big」嘅朋友。</b></div>
+                <div>2. 📺 <b>「夠鐘返工資訊站」電子屏幕現已開賣。非醫護 $330，醫護九折 $297。</b></div>
+                <div>3. ✨ <b>全店滿 ${FREE_SF_MIN} 即包順豐站/智能櫃運費！</b></div>
                 <div style={{ paddingTop: '5px', borderTop: '1px dashed #E6C200' }}>
-                  3. 📦 <b>膠紙座出貨說明：</b>
+                  4. 📦 <b>膠紙座出貨說明：</b>
                   <div style={{ paddingLeft: '4px', marginTop: '2px', fontSize: '12px', fontWeight: '600' }}>
                     🚚 <b>順豐速遞：</b>完整組裝好（連螺絲扭緊）先寄出，加購防塵蓋一併入盒，收到即刻用得！<br />
                     ✉️ <b>本地平郵：</b>受郵政厚度限制，會以零件（散件）寄出。
@@ -1333,9 +1369,20 @@ export default function App() {
               onDelta={changeCoverQty}
               onReset={resetCoverColors}
             />
-            <Row name="補買防塵蓋 $15" count={items.coverSingle} onAdd={() => update('coverSingle', 1)} onSub={() => update('coverSingle', -1)} />
           </div>
           <a href="https://www.instagram.com/p/DW3pJ1zkuY4/" target="_blank" rel="noreferrer" style={{ ...igLinkBtnStyle, display: 'block', width: '100%', padding: '12px 14px', fontSize: '14px' }}>🛡️ 點解要加防塵蓋？</a>
+        </div>
+
+        <div style={{ marginBottom: '26px' }}>
+          <CatalogTitle>補買配件</CatalogTitle>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '10px', marginBottom: '10px' }}>
+            <ShowcaseCardMini img="/rotate.jpg" title="旋轉中軸" price="$10" actions={[{ key: 'rotate' }]} countOf={(key: string) => (items as any)[key]} onAdd={(key: string) => update(key, 1)} onSub={(key: string) => update(key, -1)} />
+            <ShowcaseCardMini img="/hexa.jpg" title="六角形" price="$5" actions={[{ key: 'hexa' }]} countOf={(key: string) => (items as any)[key]} onAdd={(key: string) => update(key, 1)} onSub={(key: string) => update(key, -1)} />
+            <ShowcaseCardMini img="/cir.jpg" title="圓形防塵蓋" price="$10" actions={[{ key: 'cir' }]} countOf={(key: string) => (items as any)[key]} onAdd={(key: string) => update(key, 1)} onSub={(key: string) => update(key, -1)} />
+          </div>
+          <p style={{ margin: 0, fontSize: '13px', fontWeight: 700, color: '#111', lineHeight: 1.5, backgroundColor: '#fff', border: '2px solid #111', borderRadius: '12px', padding: '10px 12px' }}>
+            旋轉中軸只有白色。圓形防塵蓋同六角形要咩顏色，請喺備註寫返。補買配件用本地平郵寄出，無論買幾多件，郵費都係 $5。都可以改順豐到付。
+          </p>
         </div>
 
         <div style={{ marginBottom: '26px' }}>
@@ -1375,6 +1422,17 @@ export default function App() {
         <div style={{ marginBottom: '26px' }}>
           <CatalogTitle>鎖匙扣系列</CatalogTitle>
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: '10px' }}>
+            <div style={{ gridColumn: '1 / -1', borderRadius: '12px', boxShadow: '0 3px 0 #111' }}>
+            <div style={{ backgroundColor: '#fff', borderRadius: '12px', overflow: 'hidden', border: '2px solid #111', color: '#000' }}>
+              <SwipePhotos photos={['/superbig-1.jpg', '/superbig-2.jpg', '/superbig-3.jpg']} title="大碼尿壺鎖匙扣" />
+              <div style={{ padding: '8px 10px 12px', textAlign: 'center' }}>
+                <div style={{ fontSize: '13px', fontWeight: '900' }}>大碼尿壺鎖匙扣</div>
+                <div style={{ fontSize: '13px', color: '#3F4A2E', fontWeight: '900' }}>$78</div>
+                <div style={{ fontSize: '12px', fontWeight: '800', color: '#3F4A2E', marginTop: '2px' }}>左右掃可以轉相</div>
+                <PreviewAdd count={items.keyringSuperBig} onAdd={() => update('keyringSuperBig', 1)} onSub={() => update('keyringSuperBig', -1)} />
+              </div>
+            </div>
+            </div>
             <div style={{ gridColumn: '1 / -1', borderRadius: '12px', boxShadow: '0 3px 0 #111' }}>
             <div style={{ backgroundColor: '#fff', borderRadius: '12px', overflow: 'hidden', border: '2px solid #111', color: '#000' }}>
               <button type="button" className="product-photo" aria-label="「emo人員」鎖匙扣 RN 同 APN，撳吓睇大圖" onClick={() => openPhotoPreview('/emo-versions.jpg', '「emo人員」鎖匙扣 RN / APN')}>
@@ -1481,7 +1539,7 @@ export default function App() {
             <input placeholder="聯絡電話 (必填)" style={inputStyle} value={shipping.phone} onChange={e => setShipping({...shipping, phone: e.target.value})} />
 
             <div style={{ display: 'flex', flexWrap: 'wrap', gap: '10px', margin: '4px 0 12px' }}>
-              {!hasClicker && <Radio label="本地平郵 (包郵)" active={shipping.method === 'post'} onClick={() => setShipping({...shipping, method: 'post'})} />}
+              {!hasClicker && <Radio label={spareQty > 0 ? "本地平郵 (郵費 $5)" : "本地平郵 (包郵)"} active={shipping.method === 'post'} onClick={() => setShipping({...shipping, method: 'post'})} />}
               <Radio label={isFreeSF ? "順豐站 (免運)" : "順豐站 (到付)"} active={shipping.method === 'sf_station'} onClick={() => setShipping({...shipping, method: 'sf_station'})} />
               <Radio label={isFreeSF ? "智能櫃 (免運)" : "智能櫃 (到付)"} active={shipping.method === 'sf_locker'} onClick={() => setShipping({...shipping, method: 'sf_locker'})} />
               <Radio label="合作點 (到付)" active={shipping.method === 'sf_store'} onClick={() => setShipping({...shipping, method: 'sf_store'})} />
@@ -1572,7 +1630,7 @@ export default function App() {
           <div style={orderTotalAreaStyle}>
             {isPromoApplied && (
               <div style={{ fontSize: '12px', color: '#888', textDecoration: 'line-through' }}>
-                原價: HKD ${rawTotal}
+                原價: HKD ${rawTotal + sparePost}
               </div>
             )}
             <div style={{ fontSize: '24px', fontWeight: '900', color: '#3F4A2E' }}>Total: HKD ${total}</div>
@@ -1826,7 +1884,7 @@ export default function App() {
             <div style={{ borderTop: '1px dashed #C5CBB8', marginTop: '8px', paddingTop: '8px', textAlign: 'center', lineHeight: 1.4 }}>
               {!isFreeSF ? (
                 <span style={{ fontSize: '13px', fontWeight: 800, color: '#3F4A2E' }}>
-                  💡 再買多 <b style={{ fontSize: '13px', color: '#991B1B' }}>${FREE_SF_MIN - total}</b> 享順豐站/智能櫃免運費！
+                  💡 再買多 <b style={{ fontSize: '13px', color: '#991B1B' }}>${FREE_SF_MIN - goodsTotal}</b> 享順豐站/智能櫃免運費！
                 </span>
               ) : (
                 <span style={{ fontSize: '13px', fontWeight: 800, color: '#2E7D32' }}>
@@ -2071,6 +2129,65 @@ function CatalogTitle({ children }: any) {
     <h3 style={{ margin: '0 0 10px 0', fontSize: '16px', fontWeight: 900, color: '#111', backgroundColor: '#fff', display: 'inline-block', padding: '6px 12px', borderRadius: '999px', border: '2.5px solid #111', boxShadow: '0 3px 0 #111' }}>
       {children}
     </h3>
+  );
+}
+
+function SwipePhotos({ photos, title }: { photos: string[]; title: string }) {
+  const [index, setIndex] = useState(0);
+  const startX = useRef<number | null>(null);
+  const swiped = useRef(false);
+  const show = (next: number) => setIndex((next + photos.length) % photos.length);
+
+  return (
+    <div>
+      <div
+        style={{ touchAction: 'pan-y', position: 'relative', backgroundColor: '#F3F4F6' }}
+        onPointerDown={(event) => {
+          startX.current = event.clientX;
+          swiped.current = false;
+        }}
+        onPointerUp={(event) => {
+          if (startX.current == null) return;
+          const dx = event.clientX - startX.current;
+          startX.current = null;
+          if (Math.abs(dx) < 40) return;
+          swiped.current = true;
+          show(index + (dx < 0 ? 1 : -1));
+        }}
+        onPointerCancel={() => {
+          startX.current = null;
+        }}
+      >
+        <button
+          type="button"
+          className="product-photo"
+          aria-label={`${title}，第 ${index + 1} 張，撳吓睇大圖，左右掃轉相`}
+          onClick={() => {
+            if (swiped.current) {
+              swiped.current = false;
+              return;
+            }
+            openPhotoPreview(photos[index], title);
+          }}
+        >
+          <img src={photos[index]} alt="" decoding="async" style={{ width: '100%', height: 'auto', display: 'block', backgroundColor: '#F3F4F6' }} />
+        </button>
+      </div>
+      <div style={{ display: 'flex', justifyContent: 'center', gap: '4px', padding: '4px 0 0' }}>
+        {photos.map((photo, photoIndex) => (
+          <button
+            key={photo}
+            type="button"
+            aria-label={`${title} 第 ${photoIndex + 1} 張`}
+            aria-pressed={photoIndex === index}
+            onClick={() => setIndex(photoIndex)}
+            style={{ width: '44px', height: '44px', border: 'none', background: 'transparent', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center' }}
+          >
+            <span style={{ width: photoIndex === index ? '18px' : '8px', height: '8px', borderRadius: '999px', backgroundColor: photoIndex === index ? '#111' : '#C5CBB8', display: 'block' }} />
+          </button>
+        ))}
+      </div>
+    </div>
   );
 }
 
