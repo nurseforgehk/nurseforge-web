@@ -973,7 +973,7 @@ export default function App() {
   }
 
   return (
-    <div style={{ padding: '20px 15px 176px 15px', backgroundColor: '#77815C', minHeight: '100vh', fontFamily: 'system-ui, sans-serif', position: 'relative' }}>
+    <div style={{ padding: `20px 15px ${nextStep === 'pay' ? '248px' : '188px'} 15px`, backgroundColor: '#77815C', minHeight: '100vh', fontFamily: 'system-ui, sans-serif', position: 'relative' }}>
       
       {photoPreview && <PhotoLightbox src={photoPreview.src} title={photoPreview.title} onClose={() => setPhotoPreview(null)} />}
 
@@ -1531,7 +1531,7 @@ export default function App() {
       </div>
 
       <div style={{ marginTop: '28px', display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
-        <div style={capNoticeStyle}>
+        <div id="shop-must" style={capNoticeStyle}>
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '6px', marginBottom: '8px', fontSize: '17px', fontWeight: '900', color: '#854d0e', textAlign: 'center' }}>
             <span>📋</span>
             <span>【重要必睇】點樣把訂單交俾店主？</span>
@@ -1918,72 +1918,78 @@ export default function App() {
 
       <footer className="shop-footer" style={footerStyle}>
         <div style={{ width: '100%', maxWidth: '480px' }}>
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '8px' }}>
-            <div style={{ display: 'flex', alignItems: 'baseline', gap: '6px', minWidth: 0 }}>
-              <span style={{ fontSize: '20px', fontWeight: 900, color: '#3F4A2E' }}>HKD ${total}</span>
-              {isPromoApplied && <span style={{ fontSize: '12px', color: '#2E7D32', fontWeight: 900 }}>9折</span>}
+          <div style={{ display: 'grid', gridTemplateColumns: '1fr auto 1fr', alignItems: 'center', gap: '8px' }}>
+            <button type="button" className="footer-press" onClick={clearAll} style={{ ...clearBtnStyle, minHeight: '44px', padding: '8px 12px', justifySelf: 'start' }}>清空</button>
+            <div style={{ textAlign: 'center', minWidth: 0 }}>
+              <div style={{ display: 'flex', alignItems: 'baseline', justifyContent: 'center', gap: '6px' }}>
+                <span style={{ fontSize: '20px', fontWeight: 900, color: '#3F4A2E' }}>HKD ${total}</span>
+                {isPromoApplied && <span style={{ fontSize: '12px', color: '#2E7D32', fontWeight: 900 }}>9折</span>}
+              </div>
+              <div style={{ marginTop: '2px', fontSize: '12px', fontWeight: 800, color: isFreeSF ? '#2E7D32' : '#3F4A2E', lineHeight: 1.3 }}>
+                {isFreeSF ? '已免運' : `再多 $${FREE_SF_MIN - goodsTotal} 就免運費啦！`}
+              </div>
             </div>
-            <button type="button" className="footer-press" onClick={clearAll} style={{ ...clearBtnStyle, minHeight: '44px', padding: '8px 12px', flexShrink: 0 }}>清空</button>
-          </div>
-          <div style={{ marginTop: '6px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '8px' }}>
-            <div style={{ fontSize: '12px', fontWeight: 800, color: isFreeSF ? '#2E7D32' : '#3F4A2E', lineHeight: 1.3, minWidth: 0 }}>
-              {isFreeSF ? '已免運' : `再多 $${FREE_SF_MIN - goodsTotal} 就免運費啦！`}
-            </div>
-            {hasRealProducts && (
+            {hasRealProducts ? (
               <button
                 type="button"
                 className="footer-press"
                 onClick={() => goStep('shop-slip')}
-                style={{ minHeight: '44px', padding: '8px 12px', backgroundColor: '#fff', color: '#111', border: '2px solid #111', borderRadius: '12px', fontWeight: 900, fontSize: '13px', cursor: 'pointer', flexShrink: 0 }}
+                style={{ minHeight: '44px', padding: '8px 12px', backgroundColor: '#fff', color: '#111', border: '2px solid #111', borderRadius: '12px', fontWeight: 900, fontSize: '13px', cursor: 'pointer', justifySelf: 'end' }}
               >
                 執貨單
               </button>
-            )}
-          </div>
-          <div style={{ display: 'flex', gap: '8px', marginTop: '8px' }}>
-            {nextStep !== 'pick' && (
-              <button
-                type="button"
-                className="footer-press"
-                onClick={() => {
-                  if (nextStep === 'form') goStep('shop-catalog');
-                  else if (nextStep === 'agree') goStep('shop-form');
-                  else if (nextStep === 'copy') goStep('shop-agree');
-                  else goStep('shop-slip');
-                }}
-                style={{ minHeight: '44px', padding: '8px 12px', backgroundColor: '#fff', color: '#111', border: '2px solid #111', borderRadius: '12px', fontWeight: 900, fontSize: '13px', cursor: 'pointer', flexShrink: 0 }}
-              >
-                上一步
-              </button>
-            )}
-            {nextStep === 'pay' ? (
-              <button
-                type="button"
-                className="payme-active-btn footer-press"
-                style={{ ...paymeBtnStyle, border: 'none', cursor: 'pointer', flex: 1 }}
-                onClick={() => {
-                  copyOrder();
-                  window.open('https://payme.hsbc/nfhk', '_blank', 'noopener,noreferrer');
-                }}
-              >
-                PayMe
-              </button>
             ) : (
-              <button
-                type="button"
-                className="footer-press"
-                onClick={() => {
-                  if (nextStep === 'pick') goStep('shop-catalog');
-                  else if (nextStep === 'form') goStep('shop-form');
-                  else if (nextStep === 'agree') goStep('shop-agree');
-                  else copyOrder();
-                }}
-                style={{ display: 'block', flex: 1, minHeight: '44px', padding: '10px 12px', backgroundColor: '#111', color: '#fff', border: 'none', borderRadius: '12px', fontWeight: 900, fontSize: '15px', cursor: 'pointer' }}
-              >
-                {nextStep === 'pick' ? '1 揀商品' : nextStep === 'form' ? '2 填資料' : nextStep === 'agree' ? '3 剔聲明' : '4 複製訂單'}
-              </button>
+              <span />
             )}
           </div>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, minmax(0, 1fr))', gap: '6px', marginTop: '8px' }}>
+            {[
+              { id: 'pick', label: '揀商品', go: () => goStep('shop-catalog') },
+              { id: 'form', label: '填物流', go: () => goStep('shop-must') },
+              { id: 'agree', label: '剔聲明', go: () => goStep('shop-agree') },
+              { id: 'copy', label: '複製訂單', go: () => { goStep('shop-slip'); if (hasRealProducts) copyOrder(); } }
+            ].map((step) => {
+              const active = nextStep === step.id;
+              const disabled = step.id === 'copy' && !hasRealProducts;
+              return (
+                <button
+                  key={step.id}
+                  type="button"
+                  className="footer-press"
+                  disabled={disabled}
+                  onClick={step.go}
+                  style={{
+                    minWidth: 0,
+                    minHeight: '44px',
+                    padding: '6px 2px',
+                    backgroundColor: disabled ? '#e0e0e0' : active ? '#111' : '#fff',
+                    color: disabled ? '#333' : active ? '#fff' : '#111',
+                    border: disabled ? '2px solid #e0e0e0' : '2px solid #111',
+                    borderRadius: '12px',
+                    fontWeight: 900,
+                    fontSize: '12px',
+                    lineHeight: 1.2,
+                    cursor: disabled ? 'not-allowed' : 'pointer'
+                  }}
+                >
+                  {step.label}
+                </button>
+              );
+            })}
+          </div>
+          {nextStep === 'pay' && (
+            <button
+              type="button"
+              className="payme-active-btn footer-press"
+              style={{ ...paymeBtnStyle, border: 'none', cursor: 'pointer', marginTop: '8px' }}
+              onClick={() => {
+                copyOrder();
+                window.open('https://payme.hsbc/nfhk', '_blank', 'noopener,noreferrer');
+              }}
+            >
+              PayMe
+            </button>
+          )}
         </div>
       </footer>
       {showStoreStock && (
