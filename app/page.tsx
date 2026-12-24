@@ -9,6 +9,21 @@ const ORDER_DRAFT_KEY = 'nurseforge-order-draft';
 const SHIP_METHODS = ['post', 'sf_station', 'sf_locker', 'sf_store', 'sf_direct'];
 const FREE_SF_MIN = 350;
 const SPARE_POST = 5;
+const IG_DM_WEB = 'https://ig.me/m/nurseforgehk';
+
+function openIgDm(event: React.MouseEvent<HTMLAnchorElement>) {
+  const ua = navigator.userAgent || '';
+  const iPad = navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1;
+  if (/Android/i.test(ua)) {
+    event.preventDefault();
+    window.location.href = `intent://ig.me/m/nurseforgehk#Intent;package=com.instagram.android;scheme=https;S.browser_fallback_url=${encodeURIComponent(IG_DM_WEB)};end`;
+    return;
+  }
+  if (/iPhone|iPad|iPod/i.test(ua) || iPad) {
+    event.preventDefault();
+    window.location.assign(IG_DM_WEB);
+  }
+}
 
 type SfPoint = { kind: 'station' | 'locker' | 'store'; region: string; area: string; code: string; name: string; address: string };
 const SF_POINTS = sfPoints as SfPoint[];
@@ -903,9 +918,10 @@ export default function App() {
       </button>
       {offerSend && copyState === 'copied' && (
         <a
-          href="https://ig.me/m/nurseforgehk"
+          href={IG_DM_WEB}
           target="_blank"
           rel="noreferrer"
+          onClick={openIgDm}
           className="copy-press"
           style={{
             display: 'block',
@@ -1201,10 +1217,10 @@ export default function App() {
             </div>
             <div style={{ backgroundColor: '#FFFBEB', border: '2px solid #111', borderRadius: '12px', padding: '12px', fontSize: '13px', fontWeight: 700, lineHeight: 1.6 }}>
               <div>呢部機由我一個人從零研發、設計到製作。</div>
-              <div>用緊有任何問題，或者想許願新功能，隨時 DM 我 <a href="https://ig.me/m/nurseforgehk" target="_blank" rel="noreferrer" style={{ color: '#9D174D', fontWeight: 900 }}>@nurseforgehk</a>——你哋嘅意見係我繼續更新最大嘅動力！</div>
+              <div>用緊有任何問題，或者想許願新功能，隨時 DM 我 <a href={IG_DM_WEB} target="_blank" rel="noreferrer" onClick={openIgDm} style={{ color: '#9D174D', fontWeight: 900 }}>@nurseforgehk</a>——你哋嘅意見係我繼續更新最大嘅動力！</div>
             </div>
             <div style={{ fontSize: '13px', fontWeight: 700, lineHeight: 1.55, color: '#333' }}>
-              撳下面「加入」就落單。醫護價要連同訂單 DM <a href="https://ig.me/m/nurseforgehk" target="_blank" rel="noreferrer" style={{ color: '#D63384', fontWeight: 900 }}>@nurseforgehk</a> 影張職員證／學生證，遮住敏感資料，見到學校／公司名同有效日期就 OK。
+              撳下面「加入」就落單。醫護價要連同訂單 DM <a href={IG_DM_WEB} target="_blank" rel="noreferrer" onClick={openIgDm} style={{ color: '#D63384', fontWeight: 900 }}>@nurseforgehk</a> 影張職員證／學生證，遮住敏感資料，見到學校／公司名同有效日期就 OK。
             </div>
             <div>
               <button
@@ -1509,7 +1525,7 @@ export default function App() {
                 <span key="3"><b>撳「複製訂單文字」</b></span>,
                 <span key="4"><b>PayMe 付款，付款訊息記得寫低你嘅 IG 名</b></span>,
                 <span key="5"><b>截圖 PayMe 付款成功頁面</b></span>,
-                <span key="6">去 <a href="https://ig.me/m/nurseforgehk" target="_blank" rel="noreferrer" style={{ color: '#D63384', textDecoration: 'underline' }}>@nurseforgehk</a> 貼上訂單文字同截圖</span>
+                <span key="6">去 <a href={IG_DM_WEB} target="_blank" rel="noreferrer" onClick={openIgDm} style={{ color: '#D63384', textDecoration: 'underline' }}>@nurseforgehk</a> 貼上訂單文字同截圖</span>
               ].map((step, index) => (
                 <div key={index} style={{ display: 'flex', alignItems: 'flex-start', gap: '6px' }}>
                   <span style={{ backgroundColor: '#FEF08A', color: '#854d0e', padding: '1px 6px', borderRadius: '4px', fontSize: '11px', fontWeight: '900', flexShrink: 0 }}>步驟 {index + 1}</span>
