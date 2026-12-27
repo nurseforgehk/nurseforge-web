@@ -453,6 +453,11 @@ export default function App() {
               next.cir = Math.floor(legacySingle);
             }
             next.coverSingle = 0;
+            next.coverChiikawa = 0;
+            next.coverUsagi = 0;
+            next.coverHachiware = 0;
+            next.coverMiffyEar = 0;
+            next.coverMiffy = 0;
             return next;
           });
         }
@@ -642,14 +647,15 @@ export default function App() {
   
   const totalTapeCount = tapeColorQuantities.reduce((acc, curr) => acc + curr, 0);
 
-  const hasRealProducts = Object.values(items).some((qty) => qty > 0);
+  const hasRealProducts = Object.entries(items).some(([key, qty]) => (
+    qty > 0 && key !== 'coverChiikawa' && key !== 'coverUsagi' && key !== 'coverHachiware' && key !== 'coverMiffyEar' && key !== 'coverMiffy' && key !== 'coverSingle'
+  ));
   const shift = shiftDeal(shiftHealthcare);
 
   const rawTotal = [
     { qty: items.keyringEmoRn + items.keyringEmoApn, p: 38 },
     { qty: items.tapeWhite, p: 58 }, { qty: items.tapeGrey, p: 58 },
     { qty: items.tapeAppleGreen + items.tapeMarble + items.tapeBlack + items.tapeRed + items.tapeYellow + items.tapeOrange + items.tapePurple + items.tapeGreen + items.tapePink + items.tapeDesertYellow + items.tapeOceanBlue + items.tapeIceBlue, p: 78 },
-    { qty: items.coverChiikawa + items.coverUsagi + items.coverHachiware + items.coverMiffyEar + items.coverMiffy, p: 30 }, 
     { qty: items.coverAddon, p: 10 },
     { qty: items.rotate, p: 10 }, { qty: items.hexa, p: 5 }, { qty: items.cir, p: 10 },
     { qty: items.clickerCallbellNormal + items.clickerCallbellFinger, p: 78 }, 
@@ -685,11 +691,6 @@ export default function App() {
     { name: '旋轉中軸', code: 'rotate', qty: items.rotate, price: 10, anchor: 'add-rotate' },
     { name: '六角形', code: 'hexa', qty: items.hexa, price: 5, anchor: 'add-hexa' },
     { name: '圓形防塵蓋', code: 'cir', qty: items.cir, price: 10, anchor: 'add-cir' },
-    { name: 'Chiikawa防塵蓋', code: 'Chi', qty: items.coverChiikawa, price: 30, anchor: 'add-coverChiikawa' },
-    { name: 'Usagi防塵蓋', code: 'US', qty: items.coverUsagi, price: 30, anchor: 'add-coverUsagi' },
-    { name: 'Hachiware防塵蓋', code: 'HA', qty: items.coverHachiware, price: 30, anchor: 'add-coverHachiware' },
-    { name: 'Miffy防塵蓋 (有耳朵版本)', code: 'Me', qty: items.coverMiffyEar, price: 30, anchor: 'add-coverMiffyEar' },
-    { name: '近鏡Miffy防塵蓋', code: 'Mc', qty: items.coverMiffy, price: 30, anchor: 'add-coverMiffy' },
     { name: '叫人鐘 (正常版本)', code: 'CB正常', qty: items.clickerCallbellNormal, price: 78, anchor: 'add-callbell' },
     { name: '叫人鐘 (舉中指版本)', code: 'CB中指', qty: items.clickerCallbellFinger, price: 78, anchor: 'add-callbell' },
     { name: '叫人鐘收聲先 (正常版本)', code: 'CBCM正常', qty: items.clickerCallcarNormal, price: 145, anchor: 'add-callcar' },
@@ -1421,19 +1422,6 @@ export default function App() {
           <p style={{ margin: 0, fontSize: '13px', fontWeight: 700, color: '#111', lineHeight: 1.5, backgroundColor: '#fff', border: '2px solid #111', borderRadius: '12px', padding: '10px 12px' }}>
             旋轉中軸只有白色。圓形防塵蓋同六角形要咩顏色，請喺備註寫返。補買配件用本地平郵寄出，無論買幾多件，郵費都係 $5。都可以改順豐到付。
           </p>
-        </div>
-
-        <div style={{ marginBottom: '26px' }}>
-          <CatalogTitle>特別版防塵蓋</CatalogTitle>
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '10px', marginBottom: '10px' }}>
-            <ShowcaseCardMini id="add-coverChiikawa" img="/chi.jpg" title="Chiikawa防塵蓋" price="$30" actions={[{ key: 'coverChiikawa' }]} countOf={(key: string) => (items as any)[key]} onAdd={(key: string) => update(key, 1)} onSub={(key: string) => update(key, -1)} />
-            <ShowcaseCardMini id="add-coverUsagi" img="/us.jpg" title="Usagi防塵蓋" price="$30" actions={[{ key: 'coverUsagi' }]} countOf={(key: string) => (items as any)[key]} onAdd={(key: string) => update(key, 1)} onSub={(key: string) => update(key, -1)} />
-            <ShowcaseCardMini id="add-coverHachiware" img="/ha.jpg" title="Hachiware防塵蓋" price="$30" actions={[{ key: 'coverHachiware' }]} countOf={(key: string) => (items as any)[key]} onAdd={(key: string) => update(key, 1)} onSub={(key: string) => update(key, -1)} />
-          </div>
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: '10px' }}>
-            <ShowcaseCardMini id="add-coverMiffyEar" img="/miffyear.jpg" title="Miffy防塵蓋 (有耳朵版本)" price="$30" actions={[{ key: 'coverMiffyEar' }]} countOf={(key: string) => (items as any)[key]} onAdd={(key: string) => update(key, 1)} onSub={(key: string) => update(key, -1)} />
-            <ShowcaseCardMini id="add-coverMiffy" img="/miffy.jpg" title="近鏡Miffy防塵蓋" price="$30" actions={[{ key: 'coverMiffy' }]} countOf={(key: string) => (items as any)[key]} onAdd={(key: string) => update(key, 1)} onSub={(key: string) => update(key, -1)} />
-          </div>
         </div>
 
         <div style={{ marginBottom: '26px' }}>
