@@ -316,7 +316,7 @@ const PRODUCT_CODES = [
   { group: '鎖匙扣', name: '「emo人員」鎖匙扣 (APN)', code: 'EMOAPN', price: 38 },
   { group: '鎖匙扣', name: '不想上班鎖匙扣', code: 'SL', price: 28 },
   { group: '鎖匙扣', name: '如意吉場鎖匙扣', code: 'KC', price: 28 },
-  { group: '鎖匙扣', name: '大碼尿壺鎖匙扣', code: 'Urine', price: 78 },
+  { group: '鎖匙扣', name: '大碼尿壺鎖匙扣', code: 'Urine', price: 38 },
   { group: '夠鐘返工資訊站', name: '「夠鐘返工資訊站」電子屏幕（原價）', code: 'esp', price: 330 },
   { group: '夠鐘返工資訊站', name: '「夠鐘返工資訊站」電子屏幕（醫護九折）', code: 'esp九', price: 297 },
   { group: '夠鐘返工資訊站', name: '「夠鐘返工資訊站」電子屏幕（醫護八折）', code: 'esp八', price: 264 },
@@ -662,7 +662,7 @@ export default function App() {
     { qty: items.clickerCallcarNormal + items.clickerCallcarFinger, p: 145 },
     { qty: items.clickerLuckyPink, p: 78 }, { qty: items.clickerLuckyBlue, p: 78 },
     { qty: items.clickerShutUp, p: 78 },
-    { qty: items.keyringNoWork, p: 28 }, { qty: items.keyringLucky, p: 28 }, { qty: items.keyringSuperBig, p: 78 },
+    { qty: items.keyringNoWork, p: 28 }, { qty: items.keyringLucky, p: 28 }, { qty: items.keyringSuperBig, p: 38 },
     { qty: items.shiftStation, p: shift.price }
   ].reduce((acc, curr) => acc + (curr.qty * curr.p), 0);
 
@@ -700,7 +700,7 @@ export default function App() {
     { name: '收聲先', code: 'CM', qty: items.clickerShutUp, price: 78, anchor: 'add-cm' },
     { name: '不想上班鎖匙扣', code: 'SL', qty: items.keyringNoWork, price: 28, anchor: 'add-sick' },
     { name: '如意吉場鎖匙扣', code: 'KC', qty: items.keyringLucky, price: 28, anchor: 'add-kc' },
-    { name: '大碼尿壺鎖匙扣', code: 'Urine', qty: items.keyringSuperBig, price: 78, anchor: 'add-superbig' },
+    { name: '大碼尿壺鎖匙扣', code: 'Urine', qty: items.keyringSuperBig, price: 38, anchor: 'add-superbig' },
     { name: `「夠鐘返工資訊站」電子屏幕（${shift.tier}）`, code: shift.code, qty: items.shiftStation, price: shift.price, anchor: 'add-shift' },
     { name: '本地平郵郵費', code: '', qty: sparePost > 0 ? 1 : 0, price: SPARE_POST }
   ].filter(p => p && p.qty > 0);
@@ -1191,7 +1191,7 @@ export default function App() {
                 店主公告
               </h3>
               <div style={{ fontSize: '12.5px', color: '#664d03', fontWeight: 'bold', lineHeight: '1.5', display: 'flex', flexDirection: 'column', gap: '6px' }}>
-                <div>1. 🆕 <b>最新產品「大碼尿壺鎖匙扣」$78 一個，快啲買俾「Super Big」嘅朋友啦！</b></div>
+                <div>1. 🆕 <b>最新產品「大碼尿壺鎖匙扣」$38 一個，快啲買俾「Super Big」嘅朋友啦！</b></div>
                 <div>2. 📺 <b>「夠鐘返工資訊站」電子屏幕現已開賣。非醫護 $330，醫護九折 $297。</b></div>
                 <div>3. ✨ <b>全店滿 ${FREE_SF_MIN} 即包順豐站/智能櫃運費！</b></div>
                 <div style={{ paddingTop: '5px', borderTop: '1px dashed #E6C200' }}>
@@ -1453,7 +1453,7 @@ export default function App() {
               <SwipePhotos photos={['/superbig-1.jpg', '/superbig-2.jpg', '/superbig-3.jpg']} title="大碼尿壺鎖匙扣" />
               <div style={{ padding: '8px 10px 12px', textAlign: 'center' }}>
                 <div style={{ fontSize: '13px', fontWeight: '900' }}>大碼尿壺鎖匙扣</div>
-                <div style={{ fontSize: '13px', color: '#3F4A2E', fontWeight: '900' }}>$78</div>
+                <div style={{ fontSize: '13px', color: '#3F4A2E', fontWeight: '900' }}>$38</div>
                 <div style={{ fontSize: '12px', fontWeight: '800', color: '#3F4A2E', marginTop: '2px' }}>左右掃可以轉相</div>
                 <PreviewAdd count={items.keyringSuperBig} onAdd={() => update('keyringSuperBig', 1)} onSub={() => update('keyringSuperBig', -1)} />
               </div>
