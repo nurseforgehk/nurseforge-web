@@ -1191,7 +1191,7 @@ export default function App() {
                 店主公告
               </h3>
               <div style={{ fontSize: '12.5px', color: '#664d03', fontWeight: 'bold', lineHeight: '1.5', display: 'flex', flexDirection: 'column', gap: '6px' }}>
-                <div>1. 🆕 <b>最新產品「大碼尿壺鎖匙扣」$38 一個，快啲買俾「Super Big」嘅朋友啦！</b></div>
+                <div>1. 🆕 <b>最新產品「大碼尿壺鎖匙扣」$38 一個，快啲買俾「Super Big」嘅朋友啦！可以改其他字／顏色，例如寫你個老best 331 code。訂造文字另外詳談。</b></div>
                 <div>2. 📺 <b>「夠鐘返工資訊站」電子屏幕現已開賣。非醫護 $330，醫護九折 $297。</b></div>
                 <div>3. ✨ <b>全店滿 ${FREE_SF_MIN} 即包順豐站/智能櫃運費！</b></div>
                 <div style={{ paddingTop: '5px', borderTop: '1px dashed #E6C200' }}>
@@ -1420,7 +1420,7 @@ export default function App() {
             <ShowcaseCardMini id="add-cir" img="/cir.jpg" title="圓形防塵蓋" price="$10" actions={[{ key: 'cir' }]} countOf={(key: string) => (items as any)[key]} onAdd={(key: string) => update(key, 1)} onSub={(key: string) => update(key, -1)} />
           </div>
           <p style={{ margin: 0, fontSize: '13px', fontWeight: 700, color: '#111', lineHeight: 1.5, backgroundColor: '#fff', border: '2px solid #111', borderRadius: '12px', padding: '10px 12px' }}>
-            旋轉中軸只有白色。圓形防塵蓋同六角形要咩顏色，請喺備註寫返。補買配件用本地平郵寄出，無論買幾多件，郵費都係 $5。都可以改順豐到付。
+            旋轉中軸只有白色。圓形防塵蓋同六角形要咩顏色，請喺備註寫返。補買配件用本地平郵寄出，無論買幾多件，郵費都係 <span style={{ color: '#B91C1C', fontWeight: 900, fontSize: '16px' }}>$5</span>。都可以改順豐到付。
           </p>
         </div>
 
@@ -1455,6 +1455,9 @@ export default function App() {
                 <div style={{ fontSize: '13px', fontWeight: '900' }}>大碼尿壺鎖匙扣</div>
                 <div style={{ fontSize: '13px', color: '#3F4A2E', fontWeight: '900' }}>$38</div>
                 <div style={{ fontSize: '12px', fontWeight: '800', color: '#3F4A2E', marginTop: '2px' }}>左右掃可以轉相</div>
+                <div style={{ marginTop: '6px', padding: '8px 10px', backgroundColor: '#FFFBEB', border: '2px solid #111', borderRadius: '10px', fontSize: '12px', fontWeight: 800, color: '#111', lineHeight: 1.45, textAlign: 'left' }}>
+                  SuperBig 可以改其他字／顏色，例如寫你個老best 331 code。訂造文字另外詳談。
+                </div>
                 <PreviewAdd count={items.keyringSuperBig} onAdd={() => update('keyringSuperBig', 1)} onSub={() => update('keyringSuperBig', -1)} />
               </div>
             </div>
